@@ -295,7 +295,9 @@ class Service:
             filename = st["print_stats"].get("filename", "")
             macro = st.get("gcode_macro SHOP_CHECKPOINT", {})
             waiting, index = int(macro.get("waiting", 0)), int(macro.get("index", -1))
-            restarts = int(st.get("gcode_macro SHOP_RESTART_POINT", {}).get("restarts", -1))
+            # null while the quick restart macros are not installed
+            restarts = st.get("gcode_macro SHOP_RESTART_POINT", {}).get("restarts")
+            restarts = -1 if restarts is None else int(restarts)
             z = float(st.get("toolhead", {}).get("position", [0, 0, 0])[2])
         except (ValueError, KeyError, TypeError, IndexError):
             return True

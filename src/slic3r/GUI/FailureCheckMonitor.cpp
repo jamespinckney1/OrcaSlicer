@@ -550,8 +550,9 @@ bool FailureCheckMonitor::poll(Job& job)
             waiting = st["gcode_macro SHOP_CHECKPOINT"].value("waiting", 0);
             index   = st["gcode_macro SHOP_CHECKPOINT"].value("index", -1);
         }
-        if (st.contains("gcode_macro SHOP_RESTART_POINT"))
-            restarts = st["gcode_macro SHOP_RESTART_POINT"].value("restarts", -1);
+        // null while the quick restart macros are not installed
+        if (st.contains("gcode_macro SHOP_RESTART_POINT") && st["gcode_macro SHOP_RESTART_POINT"].value("restarts", nlohmann::json()).is_number())
+            restarts = st["gcode_macro SHOP_RESTART_POINT"]["restarts"].get<int>();
         if (st.contains("toolhead") && st["toolhead"].contains("position") && st["toolhead"]["position"].size() >= 3)
             z = st["toolhead"]["position"][2].get<double>();
     } catch (...) {
