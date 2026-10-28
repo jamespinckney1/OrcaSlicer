@@ -248,7 +248,8 @@ purge lines count as expected material.
   stays mid-layer.
 - **Printer side** (`docs/shop/plus4/failure_check.cfg`): at a checkpoint the printer retracts,
   lifts 5 mm, parks at the purge chute with Qidi's own pause moves, and waits. `SHOP_CHECK_OK`
-  resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
+  wipes the nozzle on the brush behind the chute (Qidi's resume wipe, so what oozed while parked
+  doesn't string onto the print) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
   With no answer in 45 s the printer resumes on its own, so a closed slicer or a Wi-Fi drop never
   strands a print. The checkpoint saves the same states as Qidi's PAUSE, so Resume on the
   touchscreen works during a checkpoint or a hold.
