@@ -250,8 +250,9 @@ purge lines count as expected material.
   lifts 5 mm, parks at the purge chute with Qidi's own pause moves, and waits. `SHOP_CHECK_OK`
   pushes 4 mm of filament through over the chute (refilling what oozed while parked, so the nozzle
   doesn't under-extrude back on the print; not at the reference photo, where the purge line has just
-  filled the nozzle and a refill keeps oozing into a string on the first layer), wipes it off on the brush behind the chute (Qidi's resume
-  wipe, so no string follows the nozzle) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
+  filled the nozzle and a refill keeps oozing into a string on the first layer), turns the part fan up for 2 s so what hangs from the nozzle hardens, then shakes it off over the chute
+  and wipes six times on the brush behind it (Qidi's resume wipe, so no string follows the nozzle; the fan then
+  returns to the print's speed) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
   With no answer in 45 s the printer resumes on its own, so a closed slicer or a Wi-Fi drop never
   strands a print. The checkpoint saves the same states as Qidi's PAUSE, so Resume on the
   touchscreen works during a checkpoint or a hold.
