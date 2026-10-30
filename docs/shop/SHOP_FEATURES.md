@@ -248,8 +248,9 @@ purge lines count as expected material.
   after the layer's retract and wipe, where the timelapse frame goes).
 - **Printer side** (`docs/shop/plus4/failure_check.cfg`): at a checkpoint the printer retracts,
   lifts 5 mm, parks at the purge chute with Qidi's own pause moves, and waits. `SHOP_CHECK_OK`
-  wipes the nozzle on the brush behind the chute (Qidi's resume wipe, so what oozed while parked
-  doesn't string onto the print) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
+  pushes 4 mm of filament through over the chute (refilling what oozed while parked, so the nozzle
+  doesn't under-extrude back on the print), wipes it off on the brush behind the chute (Qidi's resume
+  wipe, so no string follows the nozzle) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
   With no answer in 45 s the printer resumes on its own, so a closed slicer or a Wi-Fi drop never
   strands a print. The checkpoint saves the same states as Qidi's PAUSE, so Resume on the
   touchscreen works during a checkpoint or a hold.
