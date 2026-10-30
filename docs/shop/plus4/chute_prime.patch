@@ -1,0 +1,55 @@
+--- gcode_macro.cfg.before
++++ gcode_macro.cfg.chute_prime
+@@ -310,12 +310,50 @@
+         G29
+     {% endif %}
+     G0 Z50 F600
+-    G0 X5 Y5  F6000
+-    
+     {% if chambertemp == 0 %}
+         M106 P3 S255
+     {% endif %}
++    # Shop: heat and prime over the chute instead of the front corner. The nozzle has sat at 140 C since
++    # CLEAR_NOZZLE, and its first few centimetres come out curled and loop around the nozzle; the start
++    # G-code's 3 mm prime and purge line were too short to clear them, so they reached the first layer as
++    # strings and globs. Purge 60 mm, then Qidi's resume wipe: fan on, shake over the chute, six passes.
++    G90
++    G1 X95 F12000
++    G1 Y312 F12000
++    G1 Y316 F600
++    G1 Y320 F9000
++    G1 Y324 F600
+     M109 S{hotendtemp}
++    M83
++    G1 E60 F200
++    G1 E-0.8 F1800
++    M106 S255
++    G4 P2000
++    G1 Y318 F30000
++    G1 Y322 F3000
++    G1 Y318 F30000
++    G1 Y322 F3000
++    G1 Y318 F30000
++    G1 Y322 F3000
++    G1 Y324 F600
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X58 F12000
++    G1 X78 F12000
++    G1 X95 F12000
++    M106 S0
++    G1 Y316 F9000
++    G1 Y312 F600
++    G1 Y260 F12000
++    G0 X5 Y5  F6000
+     M141 S{chambertemp}    
+     M204 S10000
+     SET_PRINT_STATS_INFO CURRENT_LAYER=1

@@ -192,6 +192,15 @@ bed temperature and runs the macro in the background). QIDI firmware updates rep
 `gcode_macro.cfg`; re-apply the patch after updating. The original file is kept on the printer as
 `gcode_macro.cfg.bak-quickstart-2026-10-10`.
 
+Print-start prime (`docs/shop/plus4/chute_prime.patch`): QIDI's `PRINT_START` cleans the nozzle,
+holds it at 140 C through leveling (about 5 minutes), then heats it in the front corner and goes
+straight to the start G-code's 3 mm prime and purge line, about 17 mm of filament. PETG that sat in
+the nozzle comes out curled for its first few centimetres and loops around the nozzle, so that short
+purge carried it into the first layer as strings and globs. The patch heats over the chute instead,
+purges 60 mm there and wipes it off like QIDI's resume (part fan on for 2 s, shake over the chute,
+six brush passes, fan off) before returning to the front corner. Re-apply it after a firmware update
+replaces `gcode_macro.cfg`.
+
 ## 3D Envision hand-off (Send to Slicer)
 
 3D Envision's File > Send to Slicer (Shift-Cmd-P) and Send to Slicer On > <machine> write the visible
