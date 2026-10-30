@@ -238,14 +238,14 @@ purge lines count as expected material.
 
 - **Checkpoints.** On upload the slicer adds `SHOP_CHECKPOINT N=<n>` lines to the upload's own copy
   of the G-code (an exported file never carries them): a reference photo just before the first
-  layer, one a fifth of the way into the first layer, one after it, one about 1 mm up (catches a
-  body that starts above the bed), then every 10 % of the layers (10 % to 90 %). A job that already
+  layer, one after it (none inside it: a park and return under-extrudes briefly, which the first
+  layer shows most), one about 1 mm up (catches a body that starts above the bed), then every 10 %
+  of the layers (10 % to 90 %). A job that already
   has checkpoint lines keeps them, so a slicer restarted mid-print reads the same numbering.
   Klipper drops every move inside the `EXCLUDE_OBJECT_START/END` block of an object excluded during
   the print, so a checkpoint there would pause over the print without parking. The layer-change
   checkpoints therefore go just after the object block that is open at the layer change (Orca ends it
-  after the layer's retract and wipe, where the timelapse frame goes). The early-first-layer checkpoint
-  stays mid-layer.
+  after the layer's retract and wipe, where the timelapse frame goes).
 - **Printer side** (`docs/shop/plus4/failure_check.cfg`): at a checkpoint the printer retracts,
   lifts 5 mm, parks at the purge chute with Qidi's own pause moves, and waits. `SHOP_CHECK_OK`
   wipes the nozzle on the brush behind the chute (Qidi's resume wipe, so what oozed while parked

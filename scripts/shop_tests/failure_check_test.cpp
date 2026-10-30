@@ -203,7 +203,7 @@ int main(int argc, char** argv)
                 m.segments.size(), m.bed_min_x, m.bed_max_x, m.bed_min_y, m.bed_max_y, m.layer_z.front(), m.layer_z.back());
     for (auto& cp : m.checkpoints)
         std::printf("    N=%d %-18s line=%zu done=%zu layer=%zu\n", cp.index, checkpoint_label(cp).c_str(), cp.line, cp.segments_done, cp.layer);
-    CHECK(m.checkpoints.size() == 8, "8 checkpoints planned (got %zu)", m.checkpoints.size());
+    CHECK(m.checkpoints.size() == 7, "7 checkpoints planned (got %zu)", m.checkpoints.size());
     CHECK(m.layer_first_segment.size() == 140, "140 layers (got %zu)", m.layer_first_segment.size());
     const std::string out = data + "/anttrap_cp.gcode";
     CHECK(write_with_checkpoints(g, out, m.checkpoints, 45, err), "write with checkpoints %s", err.c_str());
@@ -226,7 +226,7 @@ int main(int argc, char** argv)
         CHECK(diffs == 0, "stripped copy equals the original (%zu lines, %zu differ)", n, diffs);
         std::ifstream c(out); size_t count = 0; std::string l;
         while (std::getline(c, l)) if (l.rfind("SHOP_CHECKPOINT", 0) == 0) { ++count; if (count <= 8) std::printf("    %s\n", l.c_str()); }
-        CHECK(count == 8, "exactly 8 SHOP_CHECKPOINT lines after rewriting twice (got %zu)", count);
+        CHECK(count == 7, "exactly 7 SHOP_CHECKPOINT lines after rewriting twice (got %zu)", count);
     }
 
     }

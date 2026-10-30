@@ -74,28 +74,8 @@ void plan_checkpoints(GCodeModel& m)
     };
     add(CheckpointKind::Baseline, 0, m.layer_line[0], m.layer_first_segment[0], 0);
 
-    // A few moves into the first layer: about a fifth of its extrusion length (at least 150 mm when the
-    // layer is long enough), never past half of it.
-    const size_t s0 = m.layer_first_segment[0];
-    const size_t s1 = layers > 1 ? m.layer_first_segment[1] : m.segments.size();
-    double       total = 0;
-    for (size_t i = s0; i < s1; ++i)
-        total += std::hypot(m.segments[i].x1 - m.segments[i].x0, m.segments[i].y1 - m.segments[i].y0);
-    if (total > 0) {
-        const double target = std::min(std::max(0.2 * total, std::min(150.0, 0.5 * total)), 0.5 * total);
-        double       acc    = 0;
-        for (size_t i = s0; i < s1; ++i) {
-            acc += std::hypot(m.segments[i].x1 - m.segments[i].x0, m.segments[i].y1 - m.segments[i].y0);
-            if (acc >= target) {
-                size_t end = i + 1; // arcs produce several segments per line
-                while (end < s1 && m.segment_line[end] == m.segment_line[i])
-                    ++end;
-                if (end < s1)
-                    add(CheckpointKind::Early, 0, m.segment_line[i] + 1, end, 0);
-                break;
-            }
-        }
-    }
+    // No checkpoint inside the first layer: the nozzle oozes while it is parked and under-extrudes for a moment
+    // when it returns, which the first layer shows most. Jobs uploaded earlier may still carry one (Early).
     size_t last_layer = 0;
     if (layers >= 2) {
         add(CheckpointKind::FirstLayer, 0, m.layer_line[1], m.layer_first_segment[1], 1);
