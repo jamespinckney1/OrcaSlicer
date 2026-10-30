@@ -940,7 +940,22 @@
       "shore_hardness": null,
       "spool_weight_g": 1000,
       "notes": "Product page: 240-260C / <=300mm/s, bed 60-70C (wiki: 50-70C). Wiki: fan ON; drying 60-70C, 4-6h if opened >48h. Shore (HA/HD) 80. Older store copy: 220-230C nozzle (legacy formulation).",
-      "source_url": "https://www.sunlu.com/products/petg-3d-printing-filament"
+      "source_url": "https://www.sunlu.com/products/petg-3d-printing-filament",
+      "shop_overrides": [
+        {
+          "printers": [
+            "plus4"
+          ],
+          "nozzles": [
+            "0.4"
+          ],
+          "settings": {
+            "nozzle_temperature": 240,
+            "nozzle_temperature_initial_layer": 245
+          },
+          "note": "2026-10-30, Plus 4: at 250 C the first layer globbed and strung (fine text dragged into blobs) even with dried filament and a checked nozzle height. 245 C for the first layer and 240 C after it printed cleanly."
+        }
+      ]
     },
     {
       "name": "SUNLU PETG 2.0",
