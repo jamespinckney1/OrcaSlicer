@@ -186,6 +186,10 @@ struct CheckResult
     bool                     light_filament   = false; // darkened patches were taken as shadows
     double                   first_layer_holes = 0;    // worst part's share of first-layer cells with no material
     double                   first_layer_patch_mm2 = 0; // largest patch of them well inside a part (mm2)
+    // Parts that were there at the previous checkpoint and are gone now (toppled or knocked off): of the material the
+    // previous photo showed, the largest patch that now shows bare plate, as a share of all of it (see compare()).
+    double                   gone_share = 0;
+    int                      gone_blocks = 0; // that patch, in 8 x 8 pixel blocks of the previous photo
     // Largest solid patch of the frame around the plate that differs between the photos (share of it). From
     // kSceneChange (4%) on the reference no longer shows the scene: a hand or an object was in view in one of
     // them, and the light it blocked or bounced changes the plate as well. The verdict is then unsure, and
@@ -208,8 +212,11 @@ struct CheckResult
 // baseline_z / current_z are the toolhead Z positions when each photo was taken. A reference taken at a later
 // checkpoint (after the first one turned out not to match the scene) already shows the material of its first
 // `baseline_segments` extrusions; those cells cannot change any more and do not count as missing.
+// `previous` is the photo of an earlier checkpoint after the first layer (`previous_index`, taken at toolhead Z
+// `previous_z`); with it, material that photo showed must still be there (empty: that check is skipped).
 CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraModel& camera, const Image& baseline, double baseline_z,
-                    const Image& current, double current_z, const Alignment& prior = Alignment(), size_t baseline_segments = 0);
+                    const Image& current, double current_z, const Alignment& prior = Alignment(), size_t baseline_segments = 0,
+                    const Image& previous = Image(), double previous_z = 0.0, int previous_index = -1);
 
 // Top-down picture of what the G-code has printed by `segments_done` (1 pixel per `mm_per_px`, back at
 // the top); the most recent layer is highlighted. Used when the camera is not calibrated.

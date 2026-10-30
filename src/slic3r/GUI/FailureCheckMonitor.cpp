@@ -787,7 +787,15 @@ void FailureCheckMonitor::show_service_hold(const Job& job, int index, const std
     ev.camera        = cam;
     ev.has_result    = true;
     const FailureCheck::Checkpoint* base_cp = r.value("base_checkpoint", 0) > 0 ? model->checkpoint(r.value("base_checkpoint", 0)) : nullptr;
-    ev.result = FailureCheck::compare(*model, *cp, cam, base, r.value("base_z", 0.0), cur, z, prior, base_cp ? base_cp->segments_done : 0);
+    // The earlier photo the service compared with (for parts that are gone since); without it that check is skipped.
+    FailureCheck::Image prev;
+    std::string         prev_jpeg;
+    const std::string   prev_path = r.value("previous", std::string());
+    if (prev_path.empty() || !service_get("/jobs/" + prev_path, prev_jpeg) || !shop_decode_image(prev_jpeg, prev) || prev.w != cur.w ||
+        prev.h != cur.h)
+        prev = FailureCheck::Image();
+    ev.result = FailureCheck::compare(*model, *cp, cam, base, r.value("base_z", 0.0), cur, z, prior, base_cp ? base_cp->segments_done : 0,
+                                      prev, r.value("previous_z", 0.0), r.value("previous_checkpoint", -1));
     post_event(ev);
 }
 
@@ -848,6 +856,24 @@ static bool previous_reference(const std::string& this_dir, FailureCheck::Image&
         if (j.is_discarded() || !j.contains("z") || !j["z"].is_number() || !shop_decode_image(bytes, img))
             continue;
         z = j["z"].get<double>();
+        return true;
+    }
+    return false;
+}
+
+// This job's latest checkpoint photo before `index` (not the reference), for the check that what it showed is still
+// there; `prev` is its checkpoint and `z` the toolhead Z it was taken at.
+static bool previous_checkpoint(const std::string& dir, int index, FailureCheck::Image& img, double& z, int& prev)
+{
+    for (int i = index - 1; i >= 1; --i) {
+        std::string bytes, text;
+        if (!read_file(dir + "/cp" + std::to_string(i) + ".jpg", bytes) || !read_file(dir + "/cp" + std::to_string(i) + ".json", text))
+            continue;
+        const auto j = nlohmann::json::parse(text, nullptr, false);
+        if (j.is_discarded() || !j.contains("z") || !j["z"].is_number() || !shop_decode_image(bytes, img))
+            continue;
+        z    = j["z"].get<double>();
+        prev = i;
         return true;
     }
     return false;
@@ -984,8 +1010,14 @@ void FailureCheckMonitor::handle_checkpoint(Job& job, int index, double z)
     }
     // First-layer checks measure each part's offset (calibration error); later checks start from it.
     const bool first_layer = cp->kind == FailureCheck::CheckpointKind::Early || cp->kind == FailureCheck::CheckpointKind::FirstLayer;
+    FailureCheck::Image prev;
+    double              prev_z     = 0;
+    int                 prev_index = -1;
+    if (!first_layer && !(previous_checkpoint(job.dir, index, prev, prev_z, prev_index) && prev.w == cur.w && prev.h == cur.h))
+        prev = FailureCheck::Image();
     FailureCheck::CheckResult res = FailureCheck::compare(*model, *cp, cam, base, base_z, cur, z,
-                                                          first_layer ? FailureCheck::Alignment() : job.alignment, base_segments);
+                                                          first_layer ? FailureCheck::Alignment() : job.alignment, base_segments, prev,
+                                                          prev_z, prev_index);
     if (stand_in_reference)
         res.reasons.push_back("compared with the previous job's empty-plate photo (this job has no reference photo)");
     // The view around the bed changed (a hand in the reference, say): the verdict is unsure. During the first layer,

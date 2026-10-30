@@ -451,6 +451,19 @@ class Service:
             stand_in = base is not None
         first_layer = cp["kind"] in ("early", "first_layer")
         prior = [] if first_layer else job["alignment"]
+        # The latest earlier checkpoint photo: what it showed must still be there (a part that fell over or came off).
+        previous, previous_z, previous_index = None, 0.0, -1
+        for i in range(index - 1, 0, -1):
+            if first_layer:
+                break
+            try:
+                with open(os.path.join(d, "cp%d.json" % i)) as f:
+                    pz = float(json.load(f)["z"])
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            if os.path.isfile(os.path.join(d, "cp%d.jpg" % i)):
+                previous, previous_z, previous_index = os.path.join(d, "cp%d.jpg" % i), pz, i
+                break
         res = None
         if base is not None and os.path.isfile(os.path.join(d, "camera.json")):
             args = ["compare", os.path.join(d, "job.gcode"), os.path.join(d, "camera.json"), str(index), base,
@@ -461,6 +474,8 @@ class Service:
                 args.append(al)
             if base_index:
                 args += ["--base-checkpoint", str(base_index)]
+            if previous:
+                args += ["--previous", previous, repr(previous_z), str(previous_index)]
             res = self.run_check(args)
         review_reason = ""
         if base is None:
@@ -494,7 +509,9 @@ class Service:
              "missing_fraction": res["missing_fraction"], "reasons": res["reasons"], "verdict": res["verdict"],
              "base": os.path.relpath(base, self.jobs_dir), "base_z": base_z, "base_checkpoint": base_index,
              "prior_alignment": prior, "scene_change": res.get("scene_change", 0.0),
-             "reference_mismatch": bool(res.get("reference_mismatch"))}, indent=2))
+             "reference_mismatch": bool(res.get("reference_mismatch")),
+             "previous": os.path.relpath(previous, self.jobs_dir) if previous else "", "previous_z": previous_z,
+             "previous_checkpoint": previous_index, "gone_share": res.get("gone_share", 0.0)}, indent=2))
         if res["verdict"] == "fail":
             send_script(job["api"], "SHOP_CHECK_HOLD")
             with self.lock:

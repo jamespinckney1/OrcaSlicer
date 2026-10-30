@@ -14,6 +14,7 @@
 #include <iterator>
 #include <limits>
 #include <sstream>
+#include <unordered_set>
 #include <utility>
 
 namespace Slic3r { namespace GUI { namespace FailureCheck {
@@ -867,6 +868,12 @@ double median(std::vector<float> v)
 // made the camera re-expose a lot.
 constexpr double kSceneChange = 0.04;
 
+// A part is gone when the material the previous checkpoint's photo showed is back to the plate's brightness in a patch
+// of at least this many 8 x 8 pixel blocks (of a 640 x 480 photo) and this share of it. On the shop's saved jobs good
+// prints reached 19 blocks (6%) and 18% (7 blocks); a tall panel knocked over 75 blocks (25%).
+constexpr int    kGoneBlocks = 32;
+constexpr double kGoneShare  = 0.10;
+
 // Share of the frame around the plate (walls, gantry, frame: nothing printed can reach it) that changed between
 // the photos, as the largest solid patch of 8 x 8 pixel blocks. The plate with a margin and the parked toolhead
 // are left out; the exposure is matched with a tone curve, as on the plate.
@@ -1013,7 +1020,8 @@ double scene_change(const GCodeModel& model, const CameraModel& camera, const Im
 } // namespace
 
 CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraModel& camera, const Image& baseline, double baseline_z,
-                    const Image& current, double current_z, const Alignment& prior, size_t baseline_segments)
+                    const Image& current, double current_z, const Alignment& prior, size_t baseline_segments, const Image& previous,
+                    double previous_z, int previous_index)
 {
     CheckResult res;
     if (!camera.valid || baseline.empty() || current.empty() || !model.has_bed()) {
@@ -1526,10 +1534,12 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         solid     = new_solid;
         res.expected = allowed.v;
     }
-    // Margin for what the offset does not absorb: 8 mm, plus the printed height, since a tall part
-    // throws a shadow and reflects the chamber light onto the plate around it.
+    // Margin for what the offset does not absorb: 8 mm, plus the printed height up to 24 mm, since a tall part
+    // throws a shadow and reflects the chamber light onto the plate around it. On the shop's saved jobs the
+    // reflections beside a 150 mm part stayed within 8 + 12 mm; the full height (100 mm and more) hid a tall part
+    // that fell over beside the print.
     const double printed_height = cp.layer > 0 && cp.layer <= model.layer_z.size() ? model.layer_z[cp.layer - 1] : 0.0;
-    const int    margin_cells   = 4 + int(std::ceil(printed_height / cell));
+    const int    margin_cells   = 4 + int(std::ceil(std::min(printed_height, 24.0) / cell));
     const Grid allowed_wide = dilate(allowed, margin_cells);
     const Grid allowed_far  = dilate(allowed_wide, 4); // a further 16 mm
     Grid core = erode4(footprint);
@@ -1861,6 +1871,136 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             unsure = true;
             res.reasons.push_back(colour.empty() ? "the job does not say what colour the filament is, so this may be a filament that looks like the plate"
                                                  : "the filament colour is close to the plate's, so the camera may simply not see it");
+        }
+    }
+    // Toppled or knocked-off parts. Beside the print, a part that fell over is inside the margin above and does not
+    // count as unexpected; at its old place the camera sees plate again, but the parts' shaded side walls look about as
+    // dark as the plate too, so comparing with the empty plate cannot tell. The previous checkpoint's photo can: the
+    // material printed by then is put in place in 3D and looked up in both photos (the bed's drop is known), and a wall
+    // in shade then was in shade before. With filament much lighter than the plate, a point that stood out from the
+    // plate then and is back to the plate's brightness now is gone; a solid patch of such points is a part that left.
+    if (!first_layer && light_filament && !previous.empty() && previous.w == current.w && previous.h == current.h) {
+        const Checkpoint* prev_cp = model.checkpoint(previous_index);
+        const size_t      prev_done = prev_cp != nullptr ? std::min(prev_cp->segments_done, done) : 0;
+        const auto        reflection_prev = head_reflection(previous_z);
+        auto lum = [](const float c[3]) { return (c[0] + c[1] + c[2]) / 3.0; };
+        // The plate's brightness in each photo, from the empty plate.
+        std::vector<float> plate_prev, plate_cur;
+        for (int gy = 0; gy < H; ++gy)
+            for (int gx = 0; gx < W; ++gx) {
+                const size_t i = size_t(gy) * W + gx;
+                if (!background[i])
+                    continue;
+                const double x = res.grid_x0 + (gx + 0.5) * cell, y = res.grid_y0 + (gy + 0.5) * cell;
+                double       u, v;
+                float        c[3];
+                if (camera.project(x, y, -previous_z, u, v) && sample(previous, u, v, c))
+                    plate_prev.push_back(float(lum(c)));
+                plate_cur.push_back(float((cur[i * 3] + cur[i * 3 + 1] + cur[i * 3 + 2]) / 3.0));
+            }
+        // Points every 2 mm along the extrusions printed by the previous checkpoint, one per 2 mm cube.
+        struct Pt { double lp, lc; int block; };
+        std::vector<Pt>    pts;
+        std::unordered_set<int64_t> keys;
+        constexpr int      B = 8; // block size (px) in the previous photo
+        const int          BW = (previous.w + B - 1) / B, BH = (previous.h + B - 1) / B;
+        double             last_lz = -10;
+        for (size_t L = 0; L < model.layer_first_segment.size() && plate_prev.size() >= 50 && plate_cur.size() >= 50; ++L) {
+            const size_t a = model.layer_first_segment[L];
+            if (a >= prev_done)
+                break;
+            if (model.layer_z[L] - last_lz < 2.0)
+                continue;
+            last_lz = model.layer_z[L];
+            const size_t b = std::min(prev_done, L + 1 < model.layer_first_segment.size() ? model.layer_first_segment[L + 1] : model.segments.size());
+            for (size_t s = a; s < b; ++s) {
+                const Segment& sg  = model.segments[s];
+                const double   len = std::hypot(sg.x1 - sg.x0, sg.y1 - sg.y0);
+                const int      n   = std::max(1, int(len / 2.0));
+                for (int k = 0; k <= n; ++k) {
+                    double       x = sg.x0 + (sg.x1 - sg.x0) * k / n, y = sg.y0 + (sg.y1 - sg.y0) * k / n;
+                    const double z = sg.z;
+                    if (!keys.insert((int64_t(std::lround(x / 2)) & 0xFFFFF) | ((int64_t(std::lround(y / 2)) & 0xFFFFF) << 20) |
+                                     (int64_t(std::lround(z / 2)) << 40))
+                             .second)
+                        continue;
+                    // The part's alignment (calibration error) applies at both heights.
+                    const Alignment::Anchor* an = nullptr;
+                    double                   bd = 1e18;
+                    for (const auto& c : res.alignment.anchors)
+                        if (std::hypot(c.x - x, c.y - y) < bd) {
+                            bd = std::hypot(c.x - x, c.y - y);
+                            an = &c;
+                        }
+                    if (an != nullptr) {
+                        x += an->dx;
+                        y += an->dy;
+                    }
+                    double up, vp, uc, vc;
+                    float  cp_[3], cc[3];
+                    if (!camera.project(x, y, z - previous_z, up, vp) || !camera.project(x, y, z - current_z, uc, vc) ||
+                        inside_convex(head, up, vp) || inside_convex(head, uc, vc) || inside_convex(reflection_prev, up, vp) ||
+                        inside_convex(reflection_cur, uc, vc) || !sample(previous, up, vp, cp_) || !sample(current, uc, vc, cc))
+                        continue;
+                    pts.push_back({lum(cp_), lum(cc), int(vp) / B * BW + int(up) / B});
+                }
+            }
+        }
+        if (pts.size() >= 100) {
+            const double pp = median(plate_prev), pc = median(plate_cur);
+            std::vector<float> lps;
+            for (const Pt& p : pts)
+                lps.push_back(float(p.lp));
+            const double part_p = median(lps);
+            const double stand  = std::max(30.0, 0.4 * (part_p - pp)); // stood out from the plate in the previous photo
+            std::vector<int> was(size_t(BW) * BH, 0), gone(size_t(BW) * BH, 0);
+            for (const Pt& p : pts)
+                if (p.lp - pp >= stand) {
+                    ++was[p.block];
+                    if (p.lc - pc < 0.3 * (p.lp - pp))
+                        ++gone[p.block];
+                }
+            int was_blocks = 0;
+            std::vector<uint8_t> gone_b(was.size(), 0), seen(was.size(), 0);
+            for (size_t i = 0; i < was.size(); ++i) {
+                was_blocks += was[i] >= 3;
+                gone_b[i] = was[i] >= 3 && gone[i] >= 0.6 * was[i];
+            }
+            int best = 0;
+            for (size_t s = 0; s < gone_b.size(); ++s) {
+                if (!gone_b[s] || seen[s])
+                    continue;
+                std::vector<size_t> stack{s};
+                seen[s] = 1;
+                int k   = 0;
+                while (!stack.empty()) {
+                    const size_t i = stack.back();
+                    stack.pop_back();
+                    ++k;
+                    const int bx = int(i % BW), by = int(i / BW);
+                    for (int dy = -1; dy <= 1; ++dy)
+                        for (int dx = -1; dx <= 1; ++dx) {
+                            const int xx = bx + dx, yy = by + dy;
+                            if (xx < 0 || yy < 0 || xx >= BW || yy >= BH)
+                                continue;
+                            const size_t j = size_t(yy) * BW + xx;
+                            if (gone_b[j] && !seen[j]) {
+                                seen[j] = 1;
+                                stack.push_back(j);
+                            }
+                        }
+                }
+                best = std::max(best, k);
+            }
+            res.gone_blocks = best;
+            res.gone_share  = was_blocks > 0 ? double(best) / was_blocks : 0.0;
+        }
+        if (res.gone_blocks >= kGoneBlocks && res.gone_share >= kGoneShare) {
+            char buf[200];
+            std::snprintf(buf, sizeof(buf), "%.0f%% of what the previous checkpoint's photo showed is gone (a part may have fallen over or come off)",
+                          res.gone_share * 100.0);
+            res.reasons.push_back(buf);
+            fail = true;
         }
     }
     if (res.reference_mismatch) {

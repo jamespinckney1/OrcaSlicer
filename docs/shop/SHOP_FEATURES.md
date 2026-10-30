@@ -279,8 +279,10 @@ purge lines count as expected material.
     on a dark plate the camera's glow spreads a white part onto the plate around it, which also
     "changed", and fitting that glow chose a 12% larger outline whose edge then read as holes.
   - Unexpected material: solid patches (most of each cell's neighbours changed) beyond a margin of
-    8 mm plus the printed height (tall parts cast shadows and reflect light), counted only where at
-    least 32 mm2 lies a further 16 mm out; 3 cm2 or more fails the check.
+    8 mm plus the printed height up to 24 mm (tall parts cast shadows and reflect light; beside a 150 mm
+    part the reflections stayed within 8 + 12 mm, while the full height hid a tall panel that fell over
+    beside the print), counted only where at least 32 mm2 lies a further 16 mm out; 3 cm2 or more fails
+    the check.
   - Reflections: the plate mirrors the lit toolhead parked at the back and the vertical guide rods
     beside it, and the reflections move as the bed drops. The mirror image of the toolhead's lower 20 mm
     (the shroud) is masked in each photo at its own bed height. A vertical rod's reflection continues
@@ -299,7 +301,20 @@ purge lines count as expected material.
   - Missing material: when at least 60% of the latest layer shows no change, the check fails if the
     job's filament colour is set and clearly differs from the plate, and is uncertain otherwise. A cell
     on a part's edge with change one cell (2 mm) away counts as seen (leftover calibration error; a
-    ring a few millimetres wide is all edge).
+    ring a few millimetres wide is all edge). Fewer than 30 cells (a thin wall or post) are not judged:
+    high up, a cell or two of calibration error puts thin features on the parts' own shaded walls, which
+    look as dark as the plate.
+  - Gone since the previous checkpoint (after the first layer, filament much lighter than the plate): a
+    part that fell over lands beside the print, inside the margin, and its old place shows plate again,
+    but so do the parts' shaded side walls when compared with the empty plate. So the material printed by
+    the previous checkpoint is placed in 3D every 2 mm and looked up in that checkpoint's photo and in this
+    one (the bed's drop is known): a wall in shade now was in shade then too. A point that stood out from
+    the plate then and is back to within 30% of the plate's brightness now is gone; the check fails when
+    the largest patch of 8 x 8 pixel blocks that are mostly gone is at least 32 blocks and 10% of all the
+    material the previous photo showed. On the saved jobs good prints reached 19 blocks (6%), and 18% of a
+    small part (7 blocks); a tall panel knocked over between 30% and 40% gave 75 blocks (25%). A part too
+    small to cover 32 blocks is not caught this way. `cpN.json` records the photo compared with
+    (`previous`, `previous_z`, `previous_checkpoint`) and `gone_share`.
   - First layer, part by part (filament the camera can see): a peeled or folded first layer is still
     mostly "there", so plate-wide coverage misses it. Each part's solid first-layer cells (the G-code
     fills at least 60% of the cell; sparse support base and outlines are left out) are compared with the

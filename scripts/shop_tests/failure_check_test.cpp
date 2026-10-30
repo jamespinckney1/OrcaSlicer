@@ -434,6 +434,35 @@ int main(int argc, char** argv)
         CHECK(r.verdict == Verdict::Fail && !r.reference_mismatch, "K2 fails (dark material where the G-code has none)");
     }
 
+    {
+        // A tall thin panel knocked over between checkpoints: it lies on its face just in front of where it stood, inside
+        // the margin around the print, so it is not unexpected material. The previous checkpoint's photo still showed it
+        // standing; that material is gone now.
+        Box part{170, 200, 150, 190, 90, {}}, panel{60, 140, 120, 128, 90, {}};
+        std::memcpy(part.col, white, 3);
+        std::memcpy(panel.col, white, 3);
+        GCodeModel sm = make_model({part, panel}, 90);
+        sm.filament_colours = {"#F5F5F0"};
+        Checkpoint prev; prev.index = 1; prev.kind = CheckpointKind::Progress; prev.percent = 60;
+        prev.layer = 300; prev.segments_done = sm.layer_first_segment[prev.layer];
+        Checkpoint cp; cp.index = 2; cp.kind = CheckpointKind::Progress; cp.percent = 90;
+        cp.layer = sm.layer_first_segment.size() - 1; cp.segments_done = sm.segments.size();
+        sm.checkpoints = {prev, cp};
+        const double Zp = 60 + 5, Zc = 90 + 5;
+        Box standing = panel; standing.height = 60;
+        Box half = part; half.height = 60;
+        const Image before = render(truth, Zp, {half, standing});
+        Box fallen{60, 140, 60, 120, 8, {}}; std::memcpy(fallen.col, white, 3);
+        const Image toppled = render(truth, Zc, {part, fallen});
+        auto r = compare(sm, cp, cal, base, Z0, toppled, Zc, Alignment(), 0, before, Zp, prev.index);
+        report("L tall panel knocked over since the previous checkpoint", r);
+        CHECK(r.verdict == Verdict::Fail && r.gone_blocks >= 32, "L fails (what the previous photo showed is gone: %d blocks, %.0f%%)",
+              r.gone_blocks, r.gone_share * 100.0);
+        r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {part, panel}), Zc, Alignment(), 0, before, Zp, prev.index);
+        report("L2 tall panel still standing", r);
+        CHECK(r.verdict == Verdict::Pass && r.gone_blocks < 8, "L2 passes (gone: %d blocks)", r.gone_blocks);
+    }
+
     // ---------- 5. calibration from a test print ----------
     std::printf("5. Camera calibration from a test print of dots\n");
     {

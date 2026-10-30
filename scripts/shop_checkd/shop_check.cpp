@@ -8,7 +8,9 @@
 //                      [--base-checkpoint <n>]
 //       {"verdict": "pass"|"fail"|"unsure", "unexpected_mm2", "missing_fraction", "reasons": [...],
 //        "first_layer": bool, "alignment": [[x, y, dx, dy, s]...], "scene_change", "reference_mismatch": bool}
+//                      [--previous <prev.jpg> <prev_z> <n>]
 //       --base-checkpoint: base.jpg is checkpoint n's photo (the job's reference was replaced), not the empty plate.
+//       --previous: an earlier checkpoint n's photo; material it showed must still be there.
 //       or {"review_reason": "..."} when the photos cannot be compared.
 //
 // Prints one JSON object on stdout; exit status 0 unless the arguments or the G-code are unusable.
@@ -118,8 +120,18 @@ int main(int argc, char** argv)
     }
     std::string alignment_path;
     size_t      base_segments = 0;
+    Image       previous;
+    double      previous_z     = 0;
+    int         previous_index = -1;
     for (int a = 9; a < argc; ++a) {
-        if (std::string(argv[a]) == "--base-checkpoint" && a + 1 < argc) {
+        if (std::string(argv[a]) == "--previous" && a + 3 < argc) {
+            // A photo that cannot be read only skips the check that needs it.
+            if (!decode_jpeg(argv[a + 1], previous) || previous.w != cur.w || previous.h != cur.h)
+                previous = Image();
+            previous_z     = std::atof(argv[a + 2]);
+            previous_index = std::atoi(argv[a + 3]);
+            a += 3;
+        } else if (std::string(argv[a]) == "--base-checkpoint" && a + 1 < argc) {
             const Checkpoint* b = model.checkpoint(std::atoi(argv[++a]));
             if (b == nullptr)
                 return fail(std::string("the G-code has no checkpoint ") + argv[a]);
@@ -139,7 +151,8 @@ int main(int argc, char** argv)
                                                  an.size() >= 5 ? an[4].get<double>() : 1.0});
         }
     }
-    const CheckResult res = compare(model, *cp, cam, base, std::atof(argv[6]), cur, std::atof(argv[8]), prior, base_segments);
+    const CheckResult res = compare(model, *cp, cam, base, std::atof(argv[6]), cur, std::atof(argv[8]), prior, base_segments,
+                                    previous, previous_z, previous_index);
     json              anchors = json::array();
     for (const auto& an : res.alignment.anchors)
         anchors.push_back({an.x, an.y, an.dx, an.dy, an.s});
@@ -148,6 +161,8 @@ int main(int argc, char** argv)
                              {"label", checkpoint_label(*cp)},
                              {"unexpected_mm2", res.unexpected_mm2},
                              {"missing_fraction", res.missing_fraction},
+                             {"gone_share", res.gone_share},
+                             {"gone_blocks", res.gone_blocks},
                              {"reasons", res.reasons},
                              {"first_layer", first_layer},
                              {"alignment", anchors},
