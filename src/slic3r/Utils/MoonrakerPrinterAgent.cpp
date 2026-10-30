@@ -2070,6 +2070,10 @@ void MoonrakerPrinterAgent::handle_ws_message(const std::string& dev_id, const s
             update_status_cache(updates);
             updated     = true;
             is_critical = true; // Klippy events are critical
+            // Moonraker rejects a subscription sent while Klippy is restarting (the reconnect after
+            // notify_klippy_disconnected sends one), and the printer would then stay silent while still
+            // answering pings; reconnecting subscribes again
+            ws_reconnect_requested.store(true);
         } else if (method == "notify_klippy_shutdown") {
             nlohmann::json updates;
             updates["print_stats"]["state"] = "error";
