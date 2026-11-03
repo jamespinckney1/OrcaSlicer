@@ -1657,6 +1657,19 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                     unexpected_cell[i] = 1;
         }
     }
+    // Unchanged pixels only prove something when the filament should look different from the plate:
+    // compare the filament colour from the G-code with the plate where the part should be. The plate's
+    // brightness varies across the photo (lit glitter at the front, nearly black at the back of a dark plate),
+    // so one part can stand out at the front and be invisible at the back; cells where the plate looks like
+    // the filament prove nothing either way and are left out.
+    const std::string    colour = model.first_layer_colour();
+    const long           rgb    = colour.empty() ? 0 : std::strtol(colour.c_str() + 1, nullptr, 16);
+    const double         fr = (rgb >> 16) & 0xFF, fg = (rgb >> 8) & 0xFF, fb = rgb & 0xFF;
+    std::vector<uint8_t> hidden(size_t(W) * H, 0);
+    if (!colour.empty())
+        for (size_t i = 0; i < hidden.size(); ++i)
+            hidden[i] = std::sqrt((fr - base[i * 3]) * (fr - base[i * 3]) + (fg - base[i * 3 + 1]) * (fg - base[i * 3 + 1]) +
+                                  (fb - base[i * 3 + 2]) * (fb - base[i * 3 + 2])) < 90.0;
     int unexpected = 0, fp_cells = 0, fp_missing = 0;
     for (int gy = 0; gy < H; ++gy)
         for (int gx = 0; gx < W; ++gx) {
@@ -1668,7 +1681,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 state = CellUnexpected;
                 ++unexpected;
             }
-            if (core.get(gx, gy)) {
+            if (core.get(gx, gy) && !hidden[i]) {
                 ++fp_cells;
                 bool missing = !changed[i];
                 // As for first-layer holes: on the edge, change one cell away is leftover calibration error.
@@ -1700,15 +1713,11 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         res.reasons.push_back(buf);
         fail = true;
     }
-    // Unchanged pixels only prove something when the filament should look different from the plate:
-    // compare the filament colour from the G-code with the plate where the part should be.
-    const std::string colour  = model.first_layer_colour();
-    bool              visible = false;
+    // Does the filament stand out from the plate across the parts as a whole?
+    bool visible = false;
     if (!colour.empty()) {
-        const long   rgb = std::strtol(colour.c_str() + 1, nullptr, 16);
-        const double fr = (rgb >> 16) & 0xFF, fg = (rgb >> 8) & 0xFF, fb = rgb & 0xFF;
-        double       pr = 0, pg = 0, pb = 0;
-        int          n  = 0;
+        double pr = 0, pg = 0, pb = 0;
+        int    n  = 0;
         for (int gy = 0; gy < H; ++gy)
             for (int gx = 0; gx < W; ++gx) {
                 const size_t i = size_t(gy) * W + gx;
@@ -1729,8 +1738,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         // The first layer is printed in one filament: is it much lighter than the plate?
         bool first_light = false;
         {
-            const long   rgb = std::strtol(colour.c_str() + 1, nullptr, 16);
-            const double fl  = 0.299 * ((rgb >> 16) & 0xFF) + 0.587 * ((rgb >> 8) & 0xFF) + 0.114 * (rgb & 0xFF);
+            const double fl = 0.299 * fr + 0.587 * fg + 0.114 * fb;
             std::vector<float> plate;
             for (size_t i = 0; i < background.size(); ++i)
                 if (background[i])
@@ -1777,14 +1785,20 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             }
             int n = 0;
             for (size_t i : part)
-                n += solid.v[i] ? 1 : 0;
+                n += solid.v[i] && !hidden[i] ? 1 : 0;
+            // Otherwise a hole is a cell that barely changed. Under the light's reflection on the plate, glossy dark
+            // filament reflects the light too and darkens the cell by only a quarter, which can stay within the
+            // glitter's noise; bare plate keeps its brightness, so a cell that got clearly darker has material on it.
             auto bare = [&](size_t i) {
-                return first_light ? lum_now(i) < 0.5f * part_lum : diff[i] <= std::max(res.threshold, texture_k * ref_texture[i]);
+                if (first_light)
+                    return lum_now(i) < 0.5f * part_lum;
+                const float lum_ref = (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f;
+                return diff[i] <= std::max(res.threshold, texture_k * ref_texture[i]) && lum_now(i) >= 0.85f * lum_ref;
             };
             int holes = 0;
             for (size_t i : part) {
-                if (!solid.v[i])
-                    continue; // sparse support base or outline: not a solid first layer
+                if (!solid.v[i] || hidden[i])
+                    continue; // sparse support base or outline (not a solid first layer), or plate that looks like the filament
                 // On the part's edge, material seen one cell (2 mm) away is leftover calibration error rather than a
                 // hole; a thin part (a ring a few millimetres wide) is all edge.
                 const int cx = int(i % W), cy = int(i / W);
