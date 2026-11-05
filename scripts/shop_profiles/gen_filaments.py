@@ -435,6 +435,12 @@ def build_preset(product, printer_key, printer, noz, parent, triple=None, parent
     if product.get("fan_pct") is not None:
         preset["fan_max_speed"] = [str(int(product["fan_pct"]))]
         preset["fan_min_speed"] = [str(int(product["fan_pct"]))]
+    # Foaming filaments expand in the nozzle: the manufacturer's flow for the chosen temperature, and
+    # usually no retraction.
+    if product.get("flow_ratio") is not None:
+        preset["filament_flow_ratio"] = [f"{product['flow_ratio']:g}"]
+    if product.get("retraction_mm") is not None:
+        preset["filament_retraction_length"] = [f"{product['retraction_mm']:g}"]
     if mclass in ABRASIVE_CLASSES or product.get("abrasive"):
         preset["required_nozzle_HRC"] = ["55"]
     if printer.get("qidi_settings_id"):

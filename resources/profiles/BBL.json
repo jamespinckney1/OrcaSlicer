@@ -1,7 +1,7 @@
 {
 	"name": "Bambulab",
 	"url": "http://www.bambulab.com/Parameters/vendor/BBL.json",
-	"version": "02.08.90.14",
+	"version": "02.08.90.15",
 	"force_update": "0",
 	"description": "the initial version of BBL configurations",
 	"machine_model_list": [
@@ -9412,6 +9412,14 @@
 			"sub_path": "filament/QIDI/QIDI TPU95A-HF @BBL A1 0.2 nozzle.json"
 		},
 		{
+			"name": "RANKI TPU 98A @BBL A1",
+			"sub_path": "filament/RANKI/RANKI TPU 98A @BBL A1.json"
+		},
+		{
+			"name": "RANKI TPU 98A @BBL A1 0.2 nozzle",
+			"sub_path": "filament/RANKI/RANKI TPU 98A @BBL A1 0.2 nozzle.json"
+		},
+		{
 			"name": "SUNLU Silk TPU (TPU-SILK) @BBL A1",
 			"sub_path": "filament/SUNLU/SUNLU Silk TPU (TPU-SILK) @BBL A1.json"
 		},
@@ -9434,6 +9442,14 @@
 		{
 			"name": "SUNLU TPU 95A @BBL A1 0.2 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU TPU 95A @BBL A1 0.2 nozzle.json"
+		},
+		{
+			"name": "Siraya Tech Flex TPU Air @BBL A1",
+			"sub_path": "filament/Siraya Tech/Siraya Tech Flex TPU Air @BBL A1.json"
+		},
+		{
+			"name": "Siraya Tech Flex TPU Air @BBL A1 0.2 nozzle",
+			"sub_path": "filament/Siraya Tech/Siraya Tech Flex TPU Air @BBL A1 0.2 nozzle.json"
 		}
 	],
 	"machine_list": [

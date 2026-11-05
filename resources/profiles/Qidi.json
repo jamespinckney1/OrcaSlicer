@@ -1,6 +1,6 @@
 {
 	"name": "Qidi",
-	"version": "02.04.90.24",
+	"version": "02.04.90.25",
 	"force_update": "0",
 	"description": "Qidi configurations",
 	"machine_model_list": [
@@ -8797,6 +8797,10 @@
 			"sub_path": "filament/QIDI/QIDI TPU95A-HF @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
+			"name": "RANKI TPU 98A @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/RANKI/RANKI TPU 98A @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
 			"name": "SUNLU Silk TPU (TPU-SILK) @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU Silk TPU (TPU-SILK) @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -8807,6 +8811,10 @@
 		{
 			"name": "SUNLU TPU 95A @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU TPU 95A @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "Siraya Tech Flex TPU Air @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/Siraya Tech/Siraya Tech Flex TPU Air @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Ender Fast PLA @Qidi X-Plus 4 0.2 nozzle",

@@ -1,0 +1,33 @@
+{
+  "brand": "RANKI",
+  "retrieved": "2026-11-04",
+  "sources": {
+    "amazon_tpu_98a_skin": "https://www.amazon.com/dp/B0922CSJTS",
+    "newegg_tpu_98a": "https://www.newegg.com/p/298-00MW-003V2",
+    "newegg_tpu_98a_black": "https://www.newegg.com/p/298-00NX-002B8"
+  },
+  "products": [
+    {
+      "name": "RANKI TPU 98A",
+      "material": "TPU",
+      "variant": "98A flexible",
+      "nozzle_temp_min_c": 190,
+      "nozzle_temp_max_c": 235,
+      "bed_temp_min_c": 40,
+      "bed_temp_max_c": 50,
+      "chamber_temp_c": null,
+      "print_speed_max_mm_s": 30,
+      "fan_pct": null,
+      "density_g_cm3": null,
+      "drying_temp_c": null,
+      "drying_hours": null,
+      "abrasive": false,
+      "hardened_nozzle_required": false,
+      "enclosure_recommended": false,
+      "shore_hardness": "98A",
+      "spool_weight_g": 1000,
+      "notes": "RANKI publishes no datasheet and its listings disagree on the nozzle range: Newegg/Amazon seller text 190-210 C, base plate 50 C, print speed 20-30 mm/s; other RANKI listings 205-230 C (base plate 40-60 C) and 220-235 C (40-60 mm/s). The listings could not be read directly (retail sites block automated reads), only through search summaries. Rated range here spans them, so the preset starts at 210 C; check the spool label and move toward 220-230 C if layers bond poorly or it under-extrudes. 1.75 +/-0.05 mm, 1 kg. Density, fan and drying not published; TPU absorbs moisture, dry before use. Not QIDI BOX compatible (too soft): feed from the external spool holder.",
+      "source_url": "https://www.newegg.com/p/298-00MW-003V2"
+    }
+  ]
+}
