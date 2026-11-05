@@ -324,7 +324,7 @@ void FailureCheckMonitor::save_jobs_locked() const
         arr.push_back({{"id", j.id}, {"host", j.host}, {"api", j.api}, {"job_name", j.job_name}, {"dir", j.dir}, {"gcode", j.gcode},
                        {"created", j.created}, {"started", j.started}, {"handled", j.handled}, {"has_baseline", j.has_baseline},
                        {"baseline_z", j.baseline_z}, {"reference_photo", j.reference_photo}, {"reference_z", j.reference_z},
-                       {"reference_index", j.reference_index}, {"total", j.total}, {"passed", j.passed}, {"remote", j.remote}, {"restarts", j.restarts}, {"alignment", [&]() {
+                       {"reference_index", j.reference_index}, {"total", j.total}, {"passed", j.passed}, {"remote", j.remote}, {"restarts", j.restarts}, {"interrupted", j.interrupted}, {"alignment", [&]() {
                            nlohmann::json a = nlohmann::json::array();
                            for (const auto& an : j.alignment.anchors)
                                a.push_back({an.x, an.y, an.dx, an.dy, an.s});
@@ -362,6 +362,7 @@ void FailureCheckMonitor::load_jobs()
             j.passed       = o.value("passed", 0);
             j.remote       = o.value("remote", false);
             j.restarts     = o.value("restarts", -1);
+            j.interrupted  = o.value("interrupted", 0LL);
             if (o.contains("alignment") && o["alignment"].is_array())
                 for (const auto& a : o["alignment"])
                     if (a.is_array() && (a.size() == 4 || a.size() == 5))
@@ -533,19 +534,21 @@ bool FailureCheckMonitor::poll(Job& job)
     std::string body;
     if (!http_get(job.api + "/printer/objects/query?print_stats=state,filename&toolhead=position&" +
                       Http::url_encode("gcode_macro SHOP_CHECKPOINT") + "=waiting,index,held&" +
-                      Http::url_encode("gcode_macro SHOP_RESTART_POINT") + "=restarts",
+                      Http::url_encode("gcode_macro SHOP_RESTART_POINT") + "=restarts&webhooks=state",
                   body, 5))
         return true; // printer unreachable: try again
     const auto j = nlohmann::json::parse(body, nullptr, false);
     if (j.is_discarded())
         return true;
-    std::string state, filename;
+    std::string state, filename, klippy;
     int         waiting = 0, index = -1, restarts = -1;
     double      z       = 0;
     try {
         const auto& st = j.at("result").at("status");
         state          = st.at("print_stats").value("state", std::string());
         filename       = st.at("print_stats").value("filename", std::string());
+        if (st.contains("webhooks"))
+            klippy = st["webhooks"].value("state", std::string());
         if (st.contains("gcode_macro SHOP_CHECKPOINT")) {
             waiting = st["gcode_macro SHOP_CHECKPOINT"].value("waiting", 0);
             index   = st["gcode_macro SHOP_CHECKPOINT"].value("index", -1);
@@ -560,6 +563,24 @@ bool FailureCheckMonitor::poll(Job& job)
     }
     const bool ours   = base_name(filename) == job.job_name;
     const bool active = ours && (state == "printing" || state == "paused");
+    // A Klipper shutdown leaves the print paused; the firmware restart before a recovery then resets it to standby.
+    // Keep the job (reference photo, alignment, checkpoints done) until the same file prints again.
+    const bool down = !klippy.empty() && klippy != "ready";
+    if (job.started && down && !job.interrupted) {
+        job.interrupted = now;
+        set_status(job.host, (boost::format(_u8L("Failure check: printer stopped, waiting for %1% to resume")) % job.job_name).str());
+    }
+    if (job.interrupted) {
+        if (active && !down) {
+            job.interrupted = 0;
+            set_status(job.host, (boost::format(_u8L("Failure check: watching %1%")) % job.job_name).str());
+        } else if (down || state == "standby" || active) {
+            if (now - job.interrupted <= 12 * 3600)
+                return true;
+            set_status(job.host, "");
+            return false;
+        }
+    }
     if (active && !job.started) {
         job.started = true;
         set_status(job.host, (boost::format(_u8L("Failure check: watching %1%")) % job.job_name).str());

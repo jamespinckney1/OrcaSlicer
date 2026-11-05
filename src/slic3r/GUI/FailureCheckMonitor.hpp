@@ -91,6 +91,7 @@ private:
         bool             camera_warned = false; // phone told the camera is not answering (once per job)
         bool             remote        = false; // checked by the service; this slicer only mirrors it
         int              restarts      = -1;    // the printer's quick restart count when last polled (-1: not seen yet)
+        long long        interrupted   = 0;     // when Klipper shut down mid-job (0: running); the job waits to be resumed
         FailureCheck::Alignment alignment; // per-part offsets measured on the first layer
     };
 

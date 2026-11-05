@@ -41,6 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 VERSION = "1"
 KEEP_JOBS = 30            # job folders kept (G-code plus photos)
 UNSTARTED_EXPIRY_S = 12 * 3600
+INTERRUPTED_EXPIRY_S = 12 * 3600  # how long a job waits for a stopped print to be resumed
 PARK_TOLERANCE_MM = 5.0
 ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,160}$")
 FILE_RE = re.compile(r"^cp\d{1,3}\.(jpg|json)$")
@@ -196,7 +197,7 @@ class Service:
                "ntfy_server": meta.get("ntfy_server", ""), "ntfy_topic": meta.get("ntfy_topic", ""),
                "created": int(time.time()), "active": False, "started": False, "handled": [], "has_baseline": False,
                "baseline_z": 0.0, "total": 0, "passed": 0, "alignment": [], "camera_warned": False, "checkpoints": {},
-               "restarts": -1}
+               "restarts": -1, "interrupted": 0}
         with self.lock:
             self.save(job)
         return job
@@ -286,13 +287,14 @@ class Service:
         q = urllib.parse.quote("gcode_macro SHOP_CHECKPOINT")
         r = urllib.parse.quote("gcode_macro SHOP_RESTART_POINT")
         body = http_get(job["api"] + "/printer/objects/query?print_stats=state,filename&toolhead=position&"
-                        + q + "=waiting,index,held&" + r + "=restarts", 5)
+                        + q + "=waiting,index,held&" + r + "=restarts&webhooks=state", 5)
         if body is None:
             return True  # printer unreachable: try again
         try:
             st = json.loads(body)["result"]["status"]
             state = st["print_stats"].get("state", "")
             filename = st["print_stats"].get("filename", "")
+            klippy = st.get("webhooks", {}).get("state", "")
             macro = st.get("gcode_macro SHOP_CHECKPOINT", {})
             waiting, index = int(macro.get("waiting", 0)), int(macro.get("index", -1))
             # null while the quick restart macros are not installed
@@ -303,6 +305,24 @@ class Service:
             return True
         ours = os.path.basename(filename) == job["job_name"]
         active = ours and state in ("printing", "paused")
+        # A Klipper shutdown leaves the print paused; the firmware restart before a recovery then resets it to
+        # standby. Keep the job (reference photo, alignment, checkpoints done) until the same file prints again.
+        down = klippy not in ("", "ready")
+        if job["started"] and down and not job.get("interrupted"):
+            job["interrupted"] = int(time.time())
+            with self.lock:
+                self.set_status(job, "Failure check: printer stopped, waiting for %s to resume" % job["job_name"])
+        if job.get("interrupted"):
+            if active and not down:
+                job["interrupted"] = 0
+                with self.lock:
+                    self.set_status(job, "Failure check: watching %s" % job["job_name"])
+            elif down or state == "standby" or active:
+                if time.time() - job["interrupted"] <= INTERRUPTED_EXPIRY_S:
+                    return True
+                with self.lock:
+                    self.status.pop(job["host"], None)
+                return False
         if active and not job["started"]:
             job["started"] = True
             with self.lock:
