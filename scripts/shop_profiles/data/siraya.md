@@ -14,7 +14,8 @@ Retrieved 2026-11-05 from the Flex TPU Air TDS, user manual and foaming TPU guid
 
   Other settings: retraction off, fan 100 %, bed 30-45 C with PVP glue as a release, 30-60 mm/s, first layer
   ~20 mm/s at 120 % width. Density is 1.15 g/cm3 unfoamed. Dry 70-80 C for 4-6 h in an oven.
-- The shop prints it at 270 C on every layer, flow 0.52, for soft cushions at one fixed density. Printers that
-  cannot reach 270 C get the flow for their highest temperature in the table.
+- The shop prints it at 260 C on every layer, flow 0.58, for soft cushions at one fixed density (270 C is softer
+  but softens at 53 C, too low for a seat that may sit in a hot car). Printers that
+  cannot reach 260 C get the flow for their highest temperature in the table.
 - Siraya's other Flex TPU grades (85A, 64D, Air 95A) are separate products with their own settings and are not
   covered here.
