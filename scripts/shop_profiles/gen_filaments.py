@@ -435,9 +435,19 @@ def build_preset(product, printer_key, printer, noz, parent, triple=None, parent
     if product.get("fan_pct") is not None:
         preset["fan_max_speed"] = [str(int(product["fan_pct"]))]
         preset["fan_min_speed"] = [str(int(product["fan_pct"]))]
-    # Foaming filaments expand in the nozzle: the manufacturer's flow for the chosen temperature, and
-    # usually no retraction.
-    if product.get("flow_ratio") is not None:
+    # Foaming filaments expand in the nozzle, more the hotter they print: temperature sets the printed density,
+    # and the flow must follow it. One shop temperature (lowered to this printer's limit) for every layer, the
+    # first included, with the manufacturer's flow for the temperature it ends up at; usually no retraction.
+    if product.get("nozzle_temp_recommended_c"):
+        t = min(int(product["nozzle_temp_recommended_c"]), printer["max_nozzle_temp"])
+        preset["nozzle_temperature"] = [str(t)]
+        preset["nozzle_temperature_initial_layer"] = [str(t)]
+    flows = product.get("flow_ratio_by_temp_c")
+    if flows and "nozzle_temperature" in preset:
+        t = int(preset["nozzle_temperature"][0])
+        key = max((k for k in map(int, flows) if k <= t), default=min(map(int, flows)))
+        preset["filament_flow_ratio"] = [f"{flows[str(key)]:g}"]
+    elif product.get("flow_ratio") is not None:
         preset["filament_flow_ratio"] = [f"{product['flow_ratio']:g}"]
     if product.get("retraction_mm") is not None:
         preset["filament_retraction_length"] = [f"{product['retraction_mm']:g}"]
