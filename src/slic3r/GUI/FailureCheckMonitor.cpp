@@ -1036,9 +1036,14 @@ void FailureCheckMonitor::handle_checkpoint(Job& job, int index, double z)
     int                 prev_index = -1;
     if (!first_layer && !(previous_checkpoint(job.dir, index, prev, prev_z, prev_index) && prev.w == cur.w && prev.h == cur.h))
         prev = FailureCheck::Image();
+    // A second empty-plate photo: where the plate looks as it did there, light in the reference photo is not material.
+    FailureCheck::Image bare;
+    double              bare_z = 0;
+    if (stand_in_reference || !(previous_reference(job.dir, bare, bare_z) && bare.w == cur.w && bare.h == cur.h))
+        bare = FailureCheck::Image();
     FailureCheck::CheckResult res = FailureCheck::compare(*model, *cp, cam, base, base_z, cur, z,
                                                           first_layer ? FailureCheck::Alignment() : job.alignment, base_segments, prev,
-                                                          prev_z, prev_index);
+                                                          prev_z, prev_index, bare, bare_z);
     if (stand_in_reference)
         res.reasons.push_back("compared with the previous job's empty-plate photo (this job has no reference photo)");
     // The view around the bed changed (a hand in the reference, say): the verdict is unsure. During the first layer,
@@ -1055,6 +1060,7 @@ void FailureCheckMonitor::handle_checkpoint(Job& job, int index, double z)
         nlohmann::json rj = {{"checkpoint", index}, {"label", label}, {"z", z}, {"unexpected_mm2", res.unexpected_mm2},
                              {"missing_fraction", res.missing_fraction}, {"reasons", res.reasons},
                              {"scene_change", res.scene_change}, {"reference_mismatch", res.reference_mismatch},
+                             {"bare_mm2", res.bare_mm2},
                              {"verdict", res.verdict == FailureCheck::Verdict::Pass ? "pass" : res.verdict == FailureCheck::Verdict::Fail ? "fail" : "unsure"}};
         write_file(job.dir + "/cp" + std::to_string(index) + ".json", rj.dump(2));
     }

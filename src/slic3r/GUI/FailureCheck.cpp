@@ -874,6 +874,12 @@ constexpr double kSceneChange = 0.04;
 constexpr int    kGoneBlocks = 32;
 constexpr double kGoneShare  = 0.10;
 
+// An earlier job's empty-plate photo vouches for bare plate only while its own noise level against the current
+// photo stays within this factor of the reference's; a patch of unexpected material is then dropped when this
+// share of its cells looks as that photo does (see compare()).
+constexpr double kBareMatch = 1.5;
+constexpr double kBareShare = 0.8;
+
 // Share of the frame around the plate (walls, gantry, frame: nothing printed can reach it) that changed between
 // the photos, as the largest solid patch of 8 x 8 pixel blocks. The plate with a margin and the parked toolhead
 // are left out; the exposure is matched with a tone curve, as on the plate.
@@ -1021,7 +1027,7 @@ double scene_change(const GCodeModel& model, const CameraModel& camera, const Im
 
 CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraModel& camera, const Image& baseline, double baseline_z,
                     const Image& current, double current_z, const Alignment& prior, size_t baseline_segments, const Image& previous,
-                    double previous_z, int previous_index)
+                    double previous_z, int previous_index, const Image& bare, double bare_z)
 {
     CheckResult res;
     if (!camera.valid || baseline.empty() || current.empty() || !model.has_bed()) {
@@ -1618,6 +1624,110 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             }
         candidate.swap(solid);
     }
+    // The reference photo can catch light that is gone a few minutes later (low sun through a window, a lamp or
+    // someone at the printer, mirrored by the glossy plate), and the bare plate there then reads as material in
+    // every later photo. Another photo of the empty plate, taken before an earlier job, settles it: where the
+    // plate looks now as it did there, it is bare. Used only when that photo matches the current one about as
+    // well as the reference does across the empty plate (same plate, same side, similar light).
+    std::vector<uint8_t> bare_plate(size_t(W) * H, 0);
+    if (!bare.empty() && bare.w == current.w && bare.h == current.h) {
+        const auto           reflection_bare = head_reflection(bare_z);
+        std::vector<float>   bc(size_t(W) * H * 3, 0), ratios;
+        std::vector<double>  bt1(size_t(W) * H, 0), bt2(size_t(W) * H, 0);
+        std::vector<uint8_t> bvalid(size_t(W) * H, 0);
+        for (int gy = 0; gy < H; ++gy)
+            for (int gx = 0; gx < W; ++gx) {
+                const size_t i = size_t(gy) * W + gx;
+                if (!valid[i])
+                    continue;
+                const double x = res.grid_x0 + (gx + 0.5) * cell, y = res.grid_y0 + (gy + 0.5) * cell;
+                const double edge_dist = std::min({x - model.bed_min_x, model.bed_max_x - x, y - model.bed_min_y, model.bed_max_y - y});
+                const bool   rod_zone  = !camera.frame_lines.empty() && edge_dist < 10.0 + 1.2 * std::max(bare_z, current_z);
+                float        acc[3]    = {0, 0, 0};
+                bool         ok        = true;
+                for (double ox : {-0.25, 0.25})
+                    for (double oy : {-0.25, 0.25}) {
+                        double u, v;
+                        float  s[3];
+                        if (!camera.project(x + ox * cell, y + oy * cell, -bare_z, u, v) || inside_convex(head, u, v) ||
+                            inside_convex(reflection_bare, u, v) || (rod_zone && on_rod_line(u, v)) || !sample(bare, u, v, s)) {
+                            ok = false;
+                            break;
+                        }
+                        for (int c = 0; c < 3; ++c)
+                            acc[c] += s[c] / 4;
+                    }
+                // Texture as for the reference: thin strings barely change a cell's colour, but they change its glitter.
+                for (double ox : {-0.375, -0.125, 0.125, 0.375})
+                    for (double oy : {-0.375, -0.125, 0.125, 0.375}) {
+                        double u, v;
+                        float  s[3];
+                        if (!ok || !camera.project(x + ox * cell, y + oy * cell, -bare_z, u, v) || !sample(bare, u, v, s)) {
+                            ok = false;
+                            break;
+                        }
+                        const double l = (s[0] + s[1] + s[2]) / 3;
+                        bt1[i] += l;
+                        bt2[i] += l * l;
+                    }
+                if (!ok)
+                    continue;
+                bvalid[i] = 1;
+                std::copy(acc, acc + 3, &bc[i * 3]);
+                const double lb = (acc[0] + acc[1] + acc[2]) / 3.0, lc = (cur[i * 3] + cur[i * 3 + 1] + cur[i * 3 + 2]) / 3.0;
+                if (background[i] && lb > 8.0)
+                    ratios.push_back(float(std::clamp(lc / lb, 0.4, 2.5)));
+            }
+        if (ratios.size() >= 50) {
+            const double       g = median(ratios);
+            std::vector<float> bd(size_t(W) * H, 0), plate_level;
+            for (int gy = 0; gy < H; ++gy)
+                for (int gx = 0; gx < W; ++gx) {
+                    const size_t i = size_t(gy) * W + gx;
+                    if (!bvalid[i])
+                        continue;
+                    bd[i] = (std::abs(bc[i * 3] * g - cur[i * 3]) + std::abs(bc[i * 3 + 1] * g - cur[i * 3 + 1]) +
+                             std::abs(bc[i * 3 + 2] * g - cur[i * 3 + 2])) / 3.0f;
+                    double b1 = 0, b2 = 0, c1 = 0, c2 = 0, n = 0;
+                    for (int dy = -1; dy <= 1; ++dy)
+                        for (int dx = -1; dx <= 1; ++dx) {
+                            const int xx = gx + dx, yy = gy + dy;
+                            if (xx < 0 || yy < 0 || xx >= W || yy >= H || !bvalid[size_t(yy) * W + xx])
+                                continue;
+                            const size_t j = size_t(yy) * W + xx;
+                            b1 += bt1[j]; b2 += bt2[j]; c1 += tex_c1[j]; c2 += tex_c2[j];
+                            n += 16;
+                        }
+                    const double sb = std::sqrt(std::max(0.0, b2 / n - (b1 / n) * (b1 / n))) * g;
+                    const double sc = std::sqrt(std::max(0.0, c2 / n - (c1 / n) * (c1 / n)));
+                    bd[i]           = std::max(bd[i], float(1.5 * std::abs(sc - sb)));
+                }
+            std::vector<float> bsm(bd.size(), 0);
+            for (int gy = 0; gy < H; ++gy)
+                for (int gx = 0; gx < W; ++gx) {
+                    const size_t i = size_t(gy) * W + gx;
+                    if (!bvalid[i])
+                        continue;
+                    float s = 0;
+                    int   n = 0;
+                    for (int dy = -1; dy <= 1; ++dy)
+                        for (int dx = -1; dx <= 1; ++dx) {
+                            const int xx = gx + dx, yy = gy + dy;
+                            if (xx >= 0 && yy >= 0 && xx < W && yy < H && bvalid[size_t(yy) * W + xx]) {
+                                s += bd[size_t(yy) * W + xx];
+                                ++n;
+                            }
+                        }
+                    bsm[i] = s / n;
+                    if (background[i])
+                        plate_level.push_back(bsm[i]);
+                }
+            res.bare_threshold = plate_level.size() >= 50 ? robust_level(plate_level) : 0.0;
+            if (res.bare_threshold > 0.0 && res.bare_threshold <= kBareMatch * res.threshold)
+                for (size_t i = 0; i < bare_plate.size(); ++i)
+                    bare_plate[i] = bvalid[i] && bsm[i] <= res.threshold;
+        }
+    }
     std::vector<uint8_t> unexpected_cell(size_t(W) * H, 0);
     {
         std::vector<uint8_t> seen(size_t(W) * H, 0);
@@ -1648,13 +1758,20 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             // A band hugging a part (leftover calibration error, the part's shadow) is not a failure,
             // however long; spaghetti, blobs and parts that moved put a real patch of material well
             // away (16 mm) from where the G-code printed.
-            size_t far_cells = 0;
-            for (size_t i : comp)
+            size_t far_cells = 0, bare_cells = 0;
+            for (size_t i : comp) {
                 if (!allowed_far.get(int(i % W), int(i / W)))
                     ++far_cells;
-            if (comp.size() >= 8 && far_cells >= 8)
-                for (size_t i : comp)
-                    unexpected_cell[i] = 1;
+                bare_cells += bare_plate[i];
+            }
+            if (comp.size() < 8 || far_cells < 8)
+                continue;
+            if (bare_cells >= kBareShare * comp.size()) {
+                res.bare_mm2 += comp.size() * cell * cell;
+                continue;
+            }
+            for (size_t i : comp)
+                unexpected_cell[i] = 1;
         }
     }
     // Unchanged pixels only prove something when the filament should look different from the plate:

@@ -484,7 +484,7 @@ class Service:
             if os.path.isfile(os.path.join(d, "cp%d.jpg" % i)):
                 previous, previous_z, previous_index = os.path.join(d, "cp%d.jpg" % i), pz, i
                 break
-        res = None
+        res, bare, bare_z = None, None, 0.0
         if base is not None and os.path.isfile(os.path.join(d, "camera.json")):
             args = ["compare", os.path.join(d, "job.gcode"), os.path.join(d, "camera.json"), str(index), base,
                     repr(base_z), photo, repr(z)]
@@ -496,6 +496,10 @@ class Service:
                 args += ["--base-checkpoint", str(base_index)]
             if previous:
                 args += ["--previous", previous, repr(previous_z), str(previous_index)]
+            # A second empty-plate photo: where the plate looks as it did there, light in the reference photo is not material.
+            bare, bare_z = (None, 0.0) if stand_in else self.previous_reference(job)
+            if bare:
+                args += ["--bare", bare, repr(bare_z)]
             res = self.run_check(args)
         review_reason = ""
         if base is None:
@@ -531,7 +535,9 @@ class Service:
              "prior_alignment": prior, "scene_change": res.get("scene_change", 0.0),
              "reference_mismatch": bool(res.get("reference_mismatch")),
              "previous": os.path.relpath(previous, self.jobs_dir) if previous else "", "previous_z": previous_z,
-             "previous_checkpoint": previous_index, "gone_share": res.get("gone_share", 0.0)}, indent=2))
+             "previous_checkpoint": previous_index, "gone_share": res.get("gone_share", 0.0),
+             "bare": os.path.relpath(bare, self.jobs_dir) if bare else "", "bare_z": bare_z,
+             "bare_mm2": res.get("bare_mm2", 0.0)}, indent=2))
         if res["verdict"] == "fail":
             send_script(job["api"], "SHOP_CHECK_HOLD")
             with self.lock:

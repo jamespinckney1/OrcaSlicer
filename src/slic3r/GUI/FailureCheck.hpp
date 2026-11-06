@@ -196,6 +196,10 @@ struct CheckResult
     // during the first layers the caller takes this photo as the job's new reference.
     double                   scene_change       = 0;
     bool                     reference_mismatch = false;
+    // Unexpected material that an earlier job's empty-plate photo shows as bare plate (light the reference photo
+    // caught), in mm2, and that photo's noise level against the current one (0 when it was not used).
+    double                   bare_mm2       = 0;
+    double                   bare_threshold = 0;
     std::vector<std::string> reasons; // English, one per finding
     // Per-part offsets that line the G-code up with the photo (absorbing calibration error).
     Alignment                alignment;
@@ -216,7 +220,8 @@ struct CheckResult
 // `previous_z`); with it, material that photo showed must still be there (empty: that check is skipped).
 CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraModel& camera, const Image& baseline, double baseline_z,
                     const Image& current, double current_z, const Alignment& prior = Alignment(), size_t baseline_segments = 0,
-                    const Image& previous = Image(), double previous_z = 0.0, int previous_index = -1);
+                    const Image& previous = Image(), double previous_z = 0.0, int previous_index = -1, const Image& bare = Image(),
+                    double bare_z = 0.0);
 
 // Top-down picture of what the G-code has printed by `segments_done` (1 pixel per `mm_per_px`, back at
 // the top); the most recent layer is highlighted. Used when the camera is not calibrated.
