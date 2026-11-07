@@ -200,6 +200,13 @@ struct CheckResult
     // caught), in mm2, and that photo's noise level against the current one (0 when it was not used).
     double                   bare_mm2       = 0;
     double                   bare_threshold = 0;
+    // Changed cells where the G-code has nothing that this job's latest clean checkpoint photo shows the same (the
+    // frame's shadow deepening as the bed drops), in mm2, and that photo's noise level against the current one.
+    double                   recent_mm2       = 0;
+    double                   recent_threshold = 0;
+    // Passed after the first layer with no unexplained patch of unexpected material, not even one under the limit:
+    // later checkpoints can pass this photo to compare() as `recent`.
+    bool                     clean = false;
     std::vector<std::string> reasons; // English, one per finding
     // Per-part offsets that line the G-code up with the photo (absorbing calibration error).
     Alignment                alignment;
@@ -218,10 +225,13 @@ struct CheckResult
 // `baseline_segments` extrusions; those cells cannot change any more and do not count as missing.
 // `previous` is the photo of an earlier checkpoint after the first layer (`previous_index`, taken at toolhead Z
 // `previous_z`); with it, material that photo showed must still be there (empty: that check is skipped).
+// `bare` is an earlier job's empty-plate photo (taken at toolhead Z `bare_z`) and `recent` this job's latest clean
+// checkpoint photo (CheckResult::clean, at `recent_z`): unexpected material that looks there as it does now is not
+// counted (either may be empty).
 CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraModel& camera, const Image& baseline, double baseline_z,
                     const Image& current, double current_z, const Alignment& prior = Alignment(), size_t baseline_segments = 0,
                     const Image& previous = Image(), double previous_z = 0.0, int previous_index = -1, const Image& bare = Image(),
-                    double bare_z = 0.0);
+                    double bare_z = 0.0, const Image& recent = Image(), double recent_z = 0.0);
 
 // Top-down picture of what the G-code has printed by `segments_done` (1 pixel per `mm_per_px`, back at
 // the top); the most recent layer is highlighted. Used when the camera is not calibrated.

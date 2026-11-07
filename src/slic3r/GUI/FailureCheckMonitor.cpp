@@ -900,6 +900,24 @@ static bool previous_checkpoint(const std::string& dir, int index, FailureCheck:
     return false;
 }
 
+// This job's latest clean checkpoint photo before `index` (FailureCheck::CheckResult::clean): where the plate looks as
+// it did there, nothing new landed on it. `z` is the toolhead Z it was taken at.
+static bool latest_clean_checkpoint(const std::string& dir, int index, FailureCheck::Image& img, double& z)
+{
+    for (int i = index - 1; i >= 1; --i) {
+        std::string text, bytes;
+        if (!read_file(dir + "/cp" + std::to_string(i) + ".json", text))
+            continue;
+        const auto j = nlohmann::json::parse(text, nullptr, false);
+        if (j.is_discarded() || !j.value("clean", false) || !j.contains("z") || !j["z"].is_number() ||
+            !read_file(dir + "/cp" + std::to_string(i) + ".jpg", bytes) || !shop_decode_image(bytes, img))
+            continue;
+        z = j["z"].get<double>();
+        return true;
+    }
+    return false;
+}
+
 void FailureCheckMonitor::notify_hold(const FailureCheckEvent& ev)
 {
     ShopNotify::Message msg;
@@ -1041,9 +1059,14 @@ void FailureCheckMonitor::handle_checkpoint(Job& job, int index, double z)
     double              bare_z = 0;
     if (stand_in_reference || !(previous_reference(job.dir, bare, bare_z) && bare.w == cur.w && bare.h == cur.h))
         bare = FailureCheck::Image();
+    // The latest clean checkpoint photo: the frame's shadow deepens as the bed drops.
+    FailureCheck::Image recent;
+    double              recent_z = 0;
+    if (first_layer || !(latest_clean_checkpoint(job.dir, index, recent, recent_z) && recent.w == cur.w && recent.h == cur.h))
+        recent = FailureCheck::Image();
     FailureCheck::CheckResult res = FailureCheck::compare(*model, *cp, cam, base, base_z, cur, z,
                                                           first_layer ? FailureCheck::Alignment() : job.alignment, base_segments, prev,
-                                                          prev_z, prev_index, bare, bare_z);
+                                                          prev_z, prev_index, bare, bare_z, recent, recent_z);
     if (stand_in_reference)
         res.reasons.push_back("compared with the previous job's empty-plate photo (this job has no reference photo)");
     // The view around the bed changed (a hand in the reference, say): the verdict is unsure. During the first layer,
@@ -1060,7 +1083,7 @@ void FailureCheckMonitor::handle_checkpoint(Job& job, int index, double z)
         nlohmann::json rj = {{"checkpoint", index}, {"label", label}, {"z", z}, {"unexpected_mm2", res.unexpected_mm2},
                              {"missing_fraction", res.missing_fraction}, {"reasons", res.reasons},
                              {"scene_change", res.scene_change}, {"reference_mismatch", res.reference_mismatch},
-                             {"bare_mm2", res.bare_mm2},
+                             {"bare_mm2", res.bare_mm2}, {"recent_mm2", res.recent_mm2}, {"clean", res.clean},
                              {"verdict", res.verdict == FailureCheck::Verdict::Pass ? "pass" : res.verdict == FailureCheck::Verdict::Fail ? "fail" : "unsure"}};
         write_file(job.dir + "/cp" + std::to_string(index) + ".json", rj.dump(2));
     }

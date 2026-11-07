@@ -473,17 +473,24 @@ class Service:
         prior = [] if first_layer else job["alignment"]
         # The latest earlier checkpoint photo: what it showed must still be there (a part that fell over or came off).
         previous, previous_z, previous_index = None, 0.0, -1
+        # The latest clean checkpoint photo: where the plate looks as it did there, nothing new landed on it (the
+        # frame's shadow deepens as the bed drops).
+        recent, recent_z = None, 0.0
         for i in range(index - 1, 0, -1):
-            if first_layer:
+            if first_layer or recent:
                 break
             try:
                 with open(os.path.join(d, "cp%d.json" % i)) as f:
-                    pz = float(json.load(f)["z"])
+                    saved = json.load(f)
+                pz = float(saved["z"])
             except (OSError, ValueError, KeyError, TypeError):
                 continue
-            if os.path.isfile(os.path.join(d, "cp%d.jpg" % i)):
+            if not os.path.isfile(os.path.join(d, "cp%d.jpg" % i)):
+                continue
+            if not previous:
                 previous, previous_z, previous_index = os.path.join(d, "cp%d.jpg" % i), pz, i
-                break
+            if saved.get("clean"):
+                recent, recent_z = os.path.join(d, "cp%d.jpg" % i), pz
         res, bare, bare_z = None, None, 0.0
         if base is not None and os.path.isfile(os.path.join(d, "camera.json")):
             args = ["compare", os.path.join(d, "job.gcode"), os.path.join(d, "camera.json"), str(index), base,
@@ -500,6 +507,8 @@ class Service:
             bare, bare_z = (None, 0.0) if stand_in else self.previous_reference(job)
             if bare:
                 args += ["--bare", bare, repr(bare_z)]
+            if recent:
+                args += ["--recent", recent, repr(recent_z)]
             res = self.run_check(args)
         review_reason = ""
         if base is None:
@@ -537,7 +546,8 @@ class Service:
              "previous": os.path.relpath(previous, self.jobs_dir) if previous else "", "previous_z": previous_z,
              "previous_checkpoint": previous_index, "gone_share": res.get("gone_share", 0.0),
              "bare": os.path.relpath(bare, self.jobs_dir) if bare else "", "bare_z": bare_z,
-             "bare_mm2": res.get("bare_mm2", 0.0)}, indent=2))
+             "bare_mm2": res.get("bare_mm2", 0.0), "recent": os.path.relpath(recent, self.jobs_dir) if recent else "",
+             "recent_z": recent_z, "recent_mm2": res.get("recent_mm2", 0.0), "clean": bool(res.get("clean"))}, indent=2))
         if res["verdict"] == "fail":
             send_script(job["api"], "SHOP_CHECK_HOLD")
             with self.lock:
