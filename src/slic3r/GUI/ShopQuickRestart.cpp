@@ -80,15 +80,14 @@ Plan plan(const std::vector<std::string>& lines)
         p.reason = "the G-code has no layer change markers";
         return p;
     }
-    // Before layer 1, or before the failure check's reference photo right above it.
+    // Before layer 1, or before the failure check's reference photo, which comes before the start G-code's purge line
+    // (so a restart draws the purge line again).
     p.point_line = layer_lines.front();
-    for (size_t i = p.point_line; i-- > 0;) {
-        const std::string c = command(lines[i]);
-        if (word_is(c, "SHOP_CHECKPOINT"))
+    for (size_t i = 0; i < layer_lines.front(); ++i)
+        if (word_is(command(lines[i]), "SHOP_CHECKPOINT")) {
             p.point_line = i;
-        else if (!c.empty())
             break;
-    }
+        }
     // The start G-code must leave relative extrusion and name the tool layer 1 prints with (when it names one).
     bool relative_e = false;
     for (size_t i = 0; i < p.point_line; ++i) {

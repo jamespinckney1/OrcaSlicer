@@ -246,8 +246,10 @@ This check compares the camera with what the G-code says has been printed, so su
 purge lines count as expected material.
 
 - **Checkpoints.** On upload the slicer adds `SHOP_CHECKPOINT N=<n>` lines to the upload's own copy
-  of the G-code (an exported file never carries them): a reference photo just before the first
-  layer, one after it (none inside it: a park and return under-extrudes briefly, which the first
+  of the G-code (an exported file never carries them): a reference photo before the start G-code's
+  purge line (or just before the first layer when there is none), so the purge line runs straight into
+  the first layer instead of being left to ooze through a park; the purge line then counts as expected
+  material. One after the first layer (none inside it: a park and return under-extrudes briefly, which the first
   layer shows most), one about 1 mm up (catches a body that starts above the bed), then every 10 %
   of the layers (10 % to 90 %). A job that already
   has checkpoint lines keeps them, so a slicer restarted mid-print reads the same numbering.
@@ -258,8 +260,8 @@ purge lines count as expected material.
 - **Printer side** (`docs/shop/plus4/failure_check.cfg`): at a checkpoint the printer retracts,
   lifts 5 mm, parks at the purge chute with Qidi's own pause moves, and waits. `SHOP_CHECK_OK`
   pushes 4 mm of filament through over the chute (refilling what oozed while parked, so the nozzle
-  doesn't under-extrude back on the print; not at the reference photo, where the purge line has just
-  filled the nozzle and a refill keeps oozing into a string on the first layer), turns the part fan up for 2 s so what hangs from the nozzle hardens, then shakes it off over the chute
+  doesn't under-extrude back on the print; not at the reference photo, which comes right after the start
+  purge at the chute, where a refill keeps oozing into a string on the first layer), turns the part fan up for 2 s so what hangs from the nozzle hardens, then shakes it off over the chute
   and wipes six times on the brush behind it (Qidi's resume wipe, so no string follows the nozzle; the fan then
   returns to the print's speed) and resumes, `SHOP_CHECK_HOLD` stays paused and beeps (hotend off after 15 minutes; Resume reheats).
   With no answer in 45 s the printer resumes on its own, so a closed slicer or a Wi-Fi drop never
@@ -430,8 +432,8 @@ measured nozzle height are kept, so it takes a minute instead of the full start.
   Moonraker's history and for the failure check, and would need a second upload of the whole G-code.
 - **Markers** (`ShopQuickRestart.*`, no GUI). Every job uploaded through the Print dialog to a printer that has
   the macros gets two lines, after the failure-check checkpoints when there are any: `SHOP_RESTART_POINT
-  POS=<byte offset>` just before layer 1, above the failure check's reference-photo checkpoint so a restart takes
-  a new photo of the empty plate, and `SHOP_RESTART_LIMIT` at the start of layer 4, or just before the first
+  POS=<byte offset>` just before layer 1, or above the failure check's reference-photo checkpoint (before the start
+  G-code's purge line) so a restart takes a new photo of the empty plate and draws the purge line again, and `SHOP_RESTART_LIMIT` at the start of layer 4, or just before the first
   filament change (`TOOL_CHANGE_START`, `CUT_FILAMENT`, `UNLOAD_T`, a `T<n>` naming another tool, `M600`)
   when that comes earlier: a restart prints layer 1 with the filament now in the nozzle, so it is only offered
   while that is still layer 1's filament. POS is zero-padded to a fixed width, so the marker's own length never

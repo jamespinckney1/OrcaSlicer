@@ -54,6 +54,10 @@ struct GCodeModel
     std::vector<std::string> filament_colours; // "#RRGGBB" per extruder, from the config block
     std::vector<double>      filament_used_mm; // per extruder, from the "filament used [mm]" summary
     int                      first_tool = 0;   // tool printing the first layer
+    // First of the travel moves that bring the nozzle down to the first extrusion, when that extrusion comes before
+    // the first layer marker (the start G-code's purge line); npos otherwise. The reference photo goes here, so the
+    // purge line runs straight into the first layer.
+    size_t                   approach_line = std::string::npos;
 
     // Whether the job prints with this filament (every filament counts when the summary is missing).
     bool filament_used(size_t i) const { return filament_used_mm.size() != filament_colours.size() || filament_used_mm[i] > 0; }

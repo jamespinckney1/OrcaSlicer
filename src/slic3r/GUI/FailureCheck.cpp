@@ -73,7 +73,12 @@ void plan_checkpoints(GCodeModel& m)
         cp.layer         = layer;
         m.checkpoints.push_back(cp);
     };
-    add(CheckpointKind::Baseline, 0, m.layer_line[0], m.layer_first_segment[0], 0);
+    // Before the start G-code's purge line when there is one (parking right after it lets the nozzle ooze away what
+    // it primed), else at the first layer.
+    if (m.approach_line < m.layer_line[0])
+        add(CheckpointKind::Baseline, 0, m.approach_line, 0, 0);
+    else
+        add(CheckpointKind::Baseline, 0, m.layer_line[0], m.layer_first_segment[0], 0);
 
     // No checkpoint inside the first layer: the nozzle oozes while it is parked and under-extrudes for a moment
     // when it returns, which the first layer shows most. Jobs uploaded earlier may still carry one (Early).
@@ -171,13 +176,16 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
     }
     // Slicers mark layer changes; without markers, a layer starts whenever extrusion moves up.
     bool has_markers_in_file = false;
+    bool start_checkpoint    = false; // an uploaded job's reference photo, before the first layer marker
     {
         std::string l;
-        while (std::getline(in, l))
+        while (std::getline(in, l)) {
             if (l.rfind(";LAYER_CHANGE", 0) == 0 || l.rfind("; CHANGE_LAYER", 0) == 0) {
                 has_markers_in_file = true;
                 break;
             }
+            start_checkpoint |= is_checkpoint_line(l);
+        }
         in.clear();
         in.seekg(0);
     }
@@ -190,8 +198,12 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
     std::vector<Checkpoint> written;
     std::vector<std::pair<size_t, size_t>> object_blocks;
     size_t object_start = std::string::npos;
+    size_t travel_start = std::string::npos; // first line of the current run of moves that do not extrude
+    bool   baseline_seen = false;
 
     auto new_layer = [&](size_t at_line) {
+        if (out.layer_first_segment.empty() && out.segments.empty())
+            out.approach_line = std::string::npos; // no purge line: the nozzle came down for the first layer itself
         out.layer_first_segment.push_back(out.segments.size());
         out.layer_line.push_back(at_line);
         out.layer_z.push_back(-1);
@@ -202,11 +214,13 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             new_layer(line_no);
             fallback_layer_z = sz;
         }
-        if (out.layer_first_segment.empty())
-            return; // the start G-code purge before any layer marker is part of the reference photo
+        // The start G-code's purge before any layer marker is expected material, unless an uploaded job took its
+        // reference photo after it (jobs uploaded before the photo moved ahead of the purge line).
+        if (out.layer_first_segment.empty() && start_checkpoint && !baseline_seen)
+            return;
         out.segments.push_back({float(ax), float(ay), float(bx), float(by), float(sz), float(width)});
         out.segment_line.push_back(line_no);
-        if (out.layer_z.back() < 0)
+        if (!out.layer_z.empty() && out.layer_z.back() < 0)
             out.layer_z.back() = sz;
     };
 
@@ -228,7 +242,7 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
                               out.layer_first_segment.begin());
             const size_t lab = t.find("shop failure check: ");
             const std::string label = lab == std::string::npos ? std::string() : t.substr(lab + 20);
-            if (label == "reference photo") cp.kind = CheckpointKind::Baseline;
+            if (label == "reference photo") { cp.kind = CheckpointKind::Baseline; baseline_seen = true; }
             else if (label == "early first layer") { cp.kind = CheckpointKind::Early; cp.layer = 0; }
             else if (label == "first layer done") cp.kind = CheckpointKind::FirstLayer;
             else if (label == "early layers") cp.kind = CheckpointKind::EarlyLayers;
@@ -290,6 +304,7 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             continue;
         }
         std::string cmd = t.substr(0, t.find(';'));
+        bool        travel = false;
         if (cmd.size() >= 2 && (cmd[0] == 'G' || cmd[0] == 'g')) {
             const int g = std::atoi(cmd.c_str() + 1);
             if (g == 90) abs_xyz = true;
@@ -311,6 +326,11 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
                     e  = abs_e ? v : e + v;
                 }
                 const bool extruding = de > 1e-6;
+                travel               = !extruding;
+                if (travel && travel_start == std::string::npos)
+                    travel_start = line_no;
+                if (travel && nz < z - 1e-6 && out.segments.empty() && out.layer_first_segment.empty())
+                    out.approach_line = travel_start;
                 if (g <= 1) {
                     if (extruding && std::hypot(nx - x, ny - y) > 1e-4)
                         add_segment(x, y, nx, ny, std::max(z, nz));
@@ -350,6 +370,8 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             object_blocks.emplace_back(object_start, line_no);
             object_start = std::string::npos;
         }
+        if (!travel && cmd.find_first_not_of(" \t") != std::string::npos)
+            travel_start = std::string::npos;
         ++line_no;
     }
     // Drop layer markers that never extruded anything at the end (e.g. a trailing marker).
@@ -1167,6 +1189,9 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
     Grid footprint = allowed;
     std::vector<float> coverage(size_t(W) * H, 0.f);
     const size_t done = std::min(cp.segments_done, model.segments.size());
+    // The start G-code's purge line, when the reference photo came before it: material, but not part of any layer.
+    for (size_t i = 0; i < std::min(done, model.layer_first_segment.empty() ? size_t(0) : model.layer_first_segment[0]); ++i)
+        rasterize(allowed, pm, model.segments[i], -current_z);
     // Older layers are sampled every millimetre of height; the last few layers in full.
     const size_t recent_layer = model.layer_first_segment.empty() ? 0 : std::max<size_t>(cp.layer, 1) - 1;
     double       last_z       = -1;

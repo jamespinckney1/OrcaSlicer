@@ -9,8 +9,9 @@
 // they are. See docs/shop/SHOP_FEATURES.md ("Quick restart") and docs/shop/plus4/quick_restart.cfg.
 //
 // At upload the slicer marks the job:
-//   SHOP_RESTART_POINT POS=<byte offset of this line>   just before layer 1 (before the failure check's
-//                                                        reference photo, so a restart takes a new one)
+//   SHOP_RESTART_POINT POS=<byte offset of this line>   just before layer 1, or before the failure check's
+//                                                        reference photo (ahead of the start G-code's purge
+//                                                        line), so a restart takes a new one and purges again
 //   SHOP_RESTART_LIMIT                                   where a restart stops being offered: the start of
 //                                                        layer 4, or the first filament change if earlier
 // POS has a fixed width, so the marker's own length never depends on its value; the printer checks it
