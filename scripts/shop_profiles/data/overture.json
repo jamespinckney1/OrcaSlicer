@@ -330,7 +330,8 @@
       "shore_hardness": null,
       "spool_weight_g": 1000,
       "notes": "Older PETG listing (OVPETG175) still on Amazon; not on overture3d.com. Values from retailer/deal-site mirrors of the Amazon text (not Overture): 230-250 C, 80-90 C, fan on, 30-50 mm/s, retraction 1-3 mm, dry >6 h at 65 C. Some mirrors now show the High Speed PETG table instead (230-260/65-70/<300), suggesting the Amazon listing was updated. Density not published.",
-      "source_url": "https://woodartsupply.com/a/s/products/overture-petg-filament-1-75mm-3d-printer-filament-1kg-filament-2-2lbs-dimensional-accuracy-probability-0-02-mm-fit-most-fdm-printers-black-1-pack"
+      "source_url": "https://woodartsupply.com/a/s/products/overture-petg-filament-1-75mm-3d-printer-filament-1kg-filament-2-2lbs-dimensional-accuracy-probability-0-02-mm-fit-most-fdm-printers-black-1-pack",
+      "bed_temp_recommended_c": 80
     },
     {
       "name": "OVERTURE TPU 95A",
