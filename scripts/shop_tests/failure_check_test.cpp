@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -229,6 +230,75 @@ int main(int argc, char** argv)
         CHECK(count == 7, "exactly 7 SHOP_CHECKPOINT lines after rewriting twice (got %zu)", count);
     }
 
+    }
+
+    // ---------- 1b. reference photo at the purge line's height ----------
+    std::printf("1b. Reference photo moves before the start purge line\n");
+    {
+        // As the Plus 4's start G-code ends: PRINT_START leaves the bed 50 mm down (unknown to the parser), then the
+        // purge line's approach and the purge.
+        auto job = [](const std::string& approach) {
+            std::string g = "; printable_area = 0x0,305x0,305x305,0x305\nPRINT_START BED=80 HOTEND=240\nM83\nG4 P3000\nT3\n" + approach +
+                            "G0 Z0.2 F600\nG1 E3 F1800\nG1 X138.113 E3.4 F3000\nG1 Y30.0367 E0.08 F3000\nG1 Z1 F600\n";
+            for (int l = 1; l <= 30; ++l) {
+                char b[160];
+                std::snprintf(b, sizeof(b), ";LAYER_CHANGE\n;Z:%.1f\nG1 Z%.1f F600\nG1 X100 Y100 F6000\nG1 X150 Y100 E2\nG1 X150 Y150 E2\n", 0.2 * l,
+                              0.2 * l);
+                g += b;
+            }
+            return g;
+        };
+        auto lines_of = [](const std::string& path) {
+            std::vector<std::string> v;
+            std::ifstream f(path); std::string l;
+            while (std::getline(f, l)) v.push_back(l);
+            return v;
+        };
+        const std::string src = data + "/lowered.gcode", cpf = data + "/lowered_cp.gcode", strip = data + "/lowered_stripped.gcode";
+        { std::ofstream(src, std::ios::binary) << job("G0 X53.1133 Y28.0367 Z5 F6000\n"); }
+        GCodeModel lm;
+        CHECK(parse_gcode(src, lm, err) && !lm.checkpoints.empty(), "parse %s", err.c_str());
+        const ReferenceMoves& r = lm.checkpoints.front().lower;
+        CHECK(lm.checkpoints.front().kind == CheckpointKind::Baseline && r.valid && r.xy && !r.pre_xy && std::abs(r.x - 53.1133) < 1e-6 &&
+                  std::abs(r.y - 28.0367) < 1e-6 && std::abs(r.z - 5.0) < 1e-9,
+              "the reference photo repeats the approach's first move (X%.3f Y%.3f Z%.3f)", r.x, r.y, r.z);
+        CHECK(write_with_checkpoints(src, cpf, lm.checkpoints, 45, err), "write");
+        auto lines = lines_of(cpf);
+        size_t ref = 0;
+        while (ref < lines.size() && lines[ref].rfind("SHOP_CHECKPOINT N=0", 0) != 0) ++ref;
+        CHECK(ref >= 5 && lines[ref - 5] == "T3" && lines[ref - 4].rfind("SAVE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO", 0) == 0 &&
+                  lines[ref - 3].rfind("G90 ", 0) == 0 && lines[ref - 2].rfind("G0 X53.113 Y28.037 Z5.000 F6000 ", 0) == 0 &&
+                  lines[ref - 1].rfind("RESTORE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO", 0) == 0 &&
+                  lines[ref + 1] == "G0 X53.1133 Y28.0367 Z5 F6000",
+              "the move goes right before the reference photo, the approach after it");
+        GCodeModel lm2;
+        CHECK(parse_gcode(cpf, lm2, err), "reparse");
+        bool same = lm2.checkpoints.size() == lm.checkpoints.size();
+        for (size_t i = 0; same && i < lm.checkpoints.size(); ++i) {
+            const ReferenceMoves &p = lm.checkpoints[i].lower, &q = lm2.checkpoints[i].lower;
+            same = lm2.checkpoints[i].line == lm.checkpoints[i].line && lm2.checkpoints[i].segments_done == lm.checkpoints[i].segments_done &&
+                   p.valid == q.valid && p.xy == q.xy && p.pre_xy == q.pre_xy && std::abs(p.x - q.x) < 1e-3 && std::abs(p.y - q.y) < 1e-3 &&
+                   std::abs(p.z - q.z) < 1e-3;
+        }
+        CHECK(same && lm2.segments.size() == lm.segments.size(), "re-parsing reads back the same checkpoints, moves and segments");
+        CHECK(write_with_checkpoints(cpf, cpf, lm2.checkpoints, 45, err), "rewrite in place");
+        size_t tagged = 0;
+        for (const auto& l : lines_of(cpf)) tagged += l.find(kReferenceMoveTag) != std::string::npos;
+        CHECK(tagged == 4, "still exactly four reference lines after rewriting (%zu)", tagged);
+        CHECK(write_with_checkpoints(cpf, strip, {}, 45, err), "strip");
+        std::ifstream a(src), c(strip);
+        const std::string sa((std::istreambuf_iterator<char>(a)), {}), sc((std::istreambuf_iterator<char>(c)), {});
+        CHECK(sa == sc, "stripped copy equals the original");
+        // An approach that moves sideways first, then comes down right onto the plate: the same two moves, stopping
+        // 2 mm up.
+        { std::ofstream(src, std::ios::binary) << job("G0 X53.1133 Y28.0367 F6000\nG0 Z0.4 F600\n"); }
+        GCodeModel lm3;
+        CHECK(parse_gcode(src, lm3, err) && write_with_checkpoints(src, cpf, lm3.checkpoints, 45, err), "parse and write");
+        lines = lines_of(cpf);
+        ref   = 0;
+        while (ref < lines.size() && lines[ref].rfind("SHOP_CHECKPOINT N=0", 0) != 0) ++ref;
+        CHECK(ref >= 3 && lines[ref - 3].rfind("G0 X53.113 Y28.037 F6000 ", 0) == 0 && lines[ref - 2].rfind("G0 Z2.000 F600 ", 0) == 0,
+              "sideways, then down to 2 mm (%s / %s)", ref >= 3 ? lines[ref - 3].c_str() : "", ref >= 2 ? lines[ref - 2].c_str() : "");
     }
 
     // ---------- 2. calibration ----------

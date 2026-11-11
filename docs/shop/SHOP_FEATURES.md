@@ -249,7 +249,13 @@ purge lines count as expected material.
   of the G-code (an exported file never carries them): a reference photo before the start G-code's
   purge line (or just before the first layer when there is none), so the purge line runs straight into
   the first layer instead of being left to ooze through a park; the purge line then counts as expected
-  material. One after the first layer (none inside it: a park and return under-extrudes briefly, which the first
+  material. The start G-code leaves the bed far below the first layer (50 mm on the Plus 4, inside
+  `PRINT_START`), so the photo is preceded by the purge line's own approach move, repeated up to its first
+  height change (on the Plus 4 `G0 X.. Y.. Z5`; never below 2 mm), tagged `; shop failure check: to the purge
+  line's height` and wrapped in `SAVE_GCODE_STATE` / `RESTORE_GCODE_STATE` so the job's modes and feed rate are
+  untouched. A reference photo with the bed 50 mm lower showed the plate in other shadows and through more
+  calibration error than the checks that followed, and the first few checks of every job read that as material
+  or holes. One after the first layer (none inside it: a park and return under-extrudes briefly, which the first
   layer shows most), one about 1 mm up (catches a body that starts above the bed), then every 10 %
   of the layers (10 % to 90 %). A job that already
   has checkpoint lines keeps them, so a slicer restarted mid-print reads the same numbering.
@@ -432,8 +438,9 @@ measured nozzle height are kept, so it takes a minute instead of the full start.
   Moonraker's history and for the failure check, and would need a second upload of the whole G-code.
 - **Markers** (`ShopQuickRestart.*`, no GUI). Every job uploaded through the Print dialog to a printer that has
   the macros gets two lines, after the failure-check checkpoints when there are any: `SHOP_RESTART_POINT
-  POS=<byte offset>` just before layer 1, or above the failure check's reference-photo checkpoint (before the start
-  G-code's purge line) so a restart takes a new photo of the empty plate and draws the purge line again, and `SHOP_RESTART_LIMIT` at the start of layer 4, or just before the first
+  POS=<byte offset>` just before layer 1, or above the failure check's reference-photo checkpoint and the moves that
+  bring the bed up for it (before the start G-code's purge line) so a restart takes a new photo of the empty plate
+  and draws the purge line again, and `SHOP_RESTART_LIMIT` at the start of layer 4, or just before the first
   filament change (`TOOL_CHANGE_START`, `CUT_FILAMENT`, `UNLOAD_T`, a `T<n>` naming another tool, `M600`)
   when that comes earlier: a restart prints layer 1 with the filament now in the nozzle, so it is only offered
   while that is still layer 1's filament. POS is zero-padded to a fixed width, so the marker's own length never

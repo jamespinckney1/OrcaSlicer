@@ -38,6 +38,11 @@ std::string ltrim(const std::string& s)
 }
 
 bool is_checkpoint_line(const std::string& line) { return starts_with(ltrim(line), kCheckpointCmd); }
+bool is_reference_move_line(const std::string& line) { return line.find(kReferenceMoveTag) != std::string::npos; }
+
+// Lowest height the nozzle is brought down to for the reference photo: over the empty plate, but clear of it while
+// the park retracts.
+constexpr double kReferenceMinZ = 2.0;
 
 // Value of a G-code word such as X12.5 in a comment-free command line.
 bool word(const std::string& cmd, char letter, double& value)
@@ -75,9 +80,13 @@ void plan_checkpoints(GCodeModel& m)
     };
     // Before the start G-code's purge line when there is one (parking right after it lets the nozzle ooze away what
     // it primed), else at the first layer.
-    if (m.approach_line < m.layer_line[0])
+    if (m.approach_line < m.layer_line[0]) {
         add(CheckpointKind::Baseline, 0, m.approach_line, 0, 0);
-    else
+        // The approach's own move down, first (ReferenceMoves); never right onto the plate.
+        Checkpoint& cp = m.checkpoints.back();
+        cp.lower       = m.approach_moves;
+        cp.lower.z     = std::max(cp.lower.z, kReferenceMinZ);
+    } else
         add(CheckpointKind::Baseline, 0, m.layer_line[0], m.layer_first_segment[0], 0);
 
     // No checkpoint inside the first layer: the nozzle oozes while it is parked and under-extrudes for a moment
@@ -224,9 +233,29 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             out.layer_z.back() = sz;
     };
 
+    ReferenceMoves lowered; // the reference moves read so far, for the checkpoint that follows them
+    ReferenceMoves run_moves; // the current run of travel moves, up to its first height change
     while (std::getline(in, line)) {
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
+        if (is_reference_move_line(line)) {
+            // Written with the checkpoint after them, not part of the sliced job: not counted either.
+            const std::string t   = ltrim(line);
+            const std::string cmd = t.substr(0, t.find(';'));
+            if (starts_with(cmd, "G0 ") || starts_with(cmd, "G1 ")) {
+                double vx = 0, vy = 0, vz = 0;
+                const bool has_xy = word(cmd, 'X', vx) && word(cmd, 'Y', vy);
+                if (word(cmd, 'Z', vz)) {
+                    lowered.valid = true;
+                    lowered.xy    = has_xy;
+                    lowered.x = vx; lowered.y = vy; lowered.z = vz;
+                } else if (has_xy) {
+                    lowered.pre_xy = true;
+                    lowered.pre_x = vx; lowered.pre_y = vy;
+                }
+            }
+            continue;
+        }
         if (is_checkpoint_line(line)) {
             // An uploaded job: remember the checkpoint as written (not counted, so line numbers match a
             // stripped copy).
@@ -247,6 +276,8 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             else if (label == "first layer done") cp.kind = CheckpointKind::FirstLayer;
             else if (label == "early layers") cp.kind = CheckpointKind::EarlyLayers;
             else { cp.kind = CheckpointKind::Progress; cp.percent = std::atoi(label.c_str()); }
+            cp.lower = lowered;
+            lowered  = ReferenceMoves();
             if (cp.index >= 0)
                 written.push_back(cp);
             continue;
@@ -327,10 +358,27 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
                 }
                 const bool extruding = de > 1e-6;
                 travel               = !extruding;
-                if (travel && travel_start == std::string::npos)
+                if (travel && travel_start == std::string::npos) {
                     travel_start = line_no;
-                if (travel && nz < z - 1e-6 && out.segments.empty() && out.layer_first_segment.empty())
-                    out.approach_line = travel_start;
+                    run_moves    = ReferenceMoves();
+                }
+                if (travel && g <= 1 && !run_moves.valid) {
+                    double v;
+                    const bool has_xy = word(cmd, 'X', v) || word(cmd, 'Y', v);
+                    if (word(cmd, 'Z', v)) {
+                        run_moves.valid = true;
+                        run_moves.xy    = has_xy;
+                        run_moves.x = nx; run_moves.y = ny; run_moves.z = nz;
+                    } else if (has_xy) {
+                        run_moves.pre_xy = true;
+                        run_moves.pre_x = nx; run_moves.pre_y = ny;
+                    }
+                }
+                if (travel && nz < z - 1e-6 && out.segments.empty() && out.layer_first_segment.empty() &&
+                    out.approach_line != travel_start) {
+                    out.approach_line  = travel_start;
+                    out.approach_moves = run_moves;
+                }
                 if (g <= 1) {
                     if (extruding && std::hypot(nx - x, ny - y) > 1e-4)
                         add_segment(x, y, nx, ny, std::max(z, nz));
@@ -413,9 +461,27 @@ bool write_with_checkpoints(const std::string& in_path, const std::string& out_p
         size_t      next = 0, line_no = 0;
         std::string line;
         while (std::getline(in, line)) {
-            if (is_checkpoint_line(line))
+            if (is_checkpoint_line(line) || is_reference_move_line(line))
                 continue;
             while (next < sorted.size() && sorted[next].line == line_no) {
+                if (const ReferenceMoves& r = sorted[next].lower; r.valid) {
+                    // The approach's own moves (ReferenceMoves); the saved state keeps the job's coordinate modes and
+                    // feed rate as they were.
+                    std::vector<std::string> moves{"SAVE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO ", "G90 "};
+                    char b[128];
+                    if (r.pre_xy) {
+                        std::snprintf(b, sizeof(b), "G0 X%.3f Y%.3f F6000 ", r.pre_x, r.pre_y);
+                        moves.emplace_back(b);
+                    }
+                    if (r.xy)
+                        std::snprintf(b, sizeof(b), "G0 X%.3f Y%.3f Z%.3f F6000 ", r.x, r.y, r.z);
+                    else
+                        std::snprintf(b, sizeof(b), "G0 Z%.3f F600 ", r.z);
+                    moves.emplace_back(b);
+                    moves.emplace_back("RESTORE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO ");
+                    for (const std::string& l : moves)
+                        out << l << kReferenceMoveTag << '\n';
+                }
                 out << kCheckpointCmd << " N=" << sorted[next].index << " TIMEOUT=" << timeout_s << " ; shop failure check: "
                     << checkpoint_label(sorted[next]) << '\n';
                 ++next;

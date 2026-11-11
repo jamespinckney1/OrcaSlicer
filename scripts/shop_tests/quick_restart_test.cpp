@@ -83,7 +83,8 @@ static void check_marked(const std::string& name, const std::string& in, const s
     const size_t pos = std::stoull(lines[point].text.substr(lines[point].text.find("POS=") + 4));
     CHECK(pos == lines[point].pos, "%s: POS=%zu is the marker's own file position (%zu)", name.c_str(), pos, lines[point].pos);
     const std::string& next = lines[point + 1].text;
-    CHECK(starts_with(next, "SHOP_CHECKPOINT N=0") || starts_with(next, ";LAYER_CHANGE"),
+    CHECK(starts_with(next, "SHOP_CHECKPOINT N=0") || starts_with(next, ";LAYER_CHANGE") ||
+              starts_with(next, "SAVE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO"),
           "%s: the point is just before the reference photo or layer 1 (next: %.40s)", name.c_str(), next.c_str());
     size_t first_layer = SIZE_MAX;
     for (size_t i = 0; i < lines.size() && first_layer == SIZE_MAX; ++i)
@@ -151,6 +152,23 @@ int main(int argc, char** argv)
             g += layer(0.2 * i, "G1 X10 Y10 E1\nG1 X20 Y10 E1\n");
         write_all(tmp("qr_plain.gcode"), g);
         run_file("single filament", tmp("qr_plain.gcode"), out);
+    }
+    {
+        // The reference photo with the moves that bring the bed up for it: the point goes above those moves.
+        const std::string tag = " ; shop failure check: to the purge line's height\n";
+        std::string g = start + "SAVE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO" + tag + "G90" + tag + "G0 X53 Y28 F6000" + tag +
+                        "G0 Z5 F600" + tag + "RESTORE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO" + tag +
+                        "SHOP_CHECKPOINT N=0 TIMEOUT=45 ; shop failure check: reference photo\n";
+        for (int i = 1; i <= 6; ++i)
+            g += layer(0.2 * i, "G1 X10 Y10 E1\nG1 X20 Y10 E1\n");
+        write_all(tmp("qr_lowered.gcode"), g);
+        run_file("reference photo with its moves", tmp("qr_lowered.gcode"), out);
+        const auto lines = sd_lines(read_all(out));
+        size_t     point = 0;
+        while (point < lines.size() && !starts_with(lines[point].text, "SHOP_RESTART_POINT"))
+            ++point;
+        CHECK(point + 1 < lines.size() && starts_with(lines[point + 1].text, "SAVE_GCODE_STATE NAME=SHOP_REFERENCE_PHOTO"),
+              "the point is above the reference photo's moves");
     }
     {
         std::string g = start;

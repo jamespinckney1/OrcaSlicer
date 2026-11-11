@@ -33,6 +33,19 @@ struct Segment
 
 enum class CheckpointKind { Baseline, Early, FirstLayer, EarlyLayers, Progress };
 
+// The start G-code's own approach to its purge line, up to its first height change, in absolute coordinates: a
+// travel to (pre_x, pre_y) when the approach moves sideways first, then the height change (to x, y when it moves
+// sideways too). The start G-code leaves the bed far below the first layer (50 mm on the Plus 4, inside a macro the
+// slicer cannot read), and a reference photo at that height shows the plate in other shadows and through more
+// calibration error than the checks that follow, which read the difference as material or holes. Repeating the
+// approach's own move before the photo brings the bed up as the job itself is about to, and the approach then
+// starts where it would have ended.
+struct ReferenceMoves
+{
+    bool   valid = false, pre_xy = false, xy = false;
+    double pre_x = 0, pre_y = 0, x = 0, y = 0, z = 0;
+};
+
 struct Checkpoint
 {
     int            index         = 0;
@@ -41,7 +54,15 @@ struct Checkpoint
     size_t         line          = 0; // inserted before this line (0-based, not counting SHOP_CHECKPOINT lines)
     size_t         segments_done = 0; // extrusions printed before the checkpoint
     size_t         layer         = 0; // index of the layer in progress (Baseline/Early) or the next layer
+    // Baseline before the start G-code's purge line: first the moves that bring the nozzle down to where that purge
+    // line starts (kReferenceMoveTag lines), so the photo shows the plate at about the height of the checks that
+    // follow (see ReferenceMoves).
+    ReferenceMoves lower;
 };
+
+// Comment that marks the moves written before the reference photo (Checkpoint::lower). Like SHOP_CHECKPOINT
+// lines, they are not part of the sliced G-code: the parser skips them and rewriting the file replaces them.
+constexpr const char* kReferenceMoveTag = "; shop failure check: to the purge line's height";
 
 struct GCodeModel
 {
@@ -58,6 +79,7 @@ struct GCodeModel
     // the first layer marker (the start G-code's purge line); npos otherwise. The reference photo goes here, so the
     // purge line runs straight into the first layer.
     size_t                   approach_line = std::string::npos;
+    ReferenceMoves           approach_moves; // that approach's moves up to its first height change
 
     // Whether the job prints with this filament (every filament counts when the summary is missing).
     bool filament_used(size_t i) const { return filament_used_mm.size() != filament_colours.size() || filament_used_mm[i] > 0; }
@@ -71,10 +93,11 @@ struct GCodeModel
 };
 
 // Parses extrusions and layer changes. A file that already has SHOP_CHECKPOINT lines (an uploaded job)
-// keeps exactly those checkpoints; otherwise they are planned. Line numbers never count SHOP_CHECKPOINT lines.
+// keeps exactly those checkpoints; otherwise they are planned. Line numbers never count SHOP_CHECKPOINT lines or the
+// reference photo's moves (kReferenceMoveTag).
 bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error);
 // Copies in_path to out_path (which may be the same file) with the model's checkpoints inserted and any
-// older SHOP_CHECKPOINT lines removed. An empty checkpoint list just strips them.
+// older SHOP_CHECKPOINT lines and reference photo moves removed. An empty checkpoint list just strips them.
 bool write_with_checkpoints(const std::string& in_path, const std::string& out_path, const std::vector<Checkpoint>& checkpoints,
                             int timeout_s, std::string& error);
 // English label for logs and the G-code comment, e.g. "first layer done" or "40%".

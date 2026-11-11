@@ -1,4 +1,5 @@
 #include "ShopQuickRestart.hpp"
+#include "FailureCheck.hpp"
 
 #include <boost/filesystem.hpp>
 #include <boost/nowide/fstream.hpp>
@@ -88,6 +89,10 @@ Plan plan(const std::vector<std::string>& lines)
             p.point_line = i;
             break;
         }
+    // and before the moves that bring the bed up for that photo
+    while (p.point_line > 0 && p.point_line < layer_lines.front() &&
+           lines[p.point_line - 1].find(FailureCheck::kReferenceMoveTag) != std::string::npos)
+        --p.point_line;
     // The start G-code must leave relative extrusion and name the tool layer 1 prints with (when it names one).
     bool relative_e = false;
     for (size_t i = 0; i < p.point_line; ++i) {
