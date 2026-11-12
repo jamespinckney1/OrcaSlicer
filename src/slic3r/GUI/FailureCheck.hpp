@@ -29,6 +29,7 @@ struct Segment
     float x0, y0, x1, y1;
     float z; // top of the extrusion
     float w; // extrusion width
+    int   tool = 0; // filament (T number) that printed it
 };
 
 enum class CheckpointKind { Baseline, Early, FirstLayer, EarlyLayers, Progress };
@@ -87,6 +88,8 @@ struct GCodeModel
 
     // Colour of the filament on the first layer, unless it is unset or Orca's default (then empty).
     std::string             first_layer_colour() const;
+    // The same for any tool (T number).
+    std::string             filament_colour(int tool) const;
 
     bool              has_bed() const { return bed_max_x > bed_min_x && bed_max_y > bed_min_y; }
     const Checkpoint* checkpoint(int index) const;

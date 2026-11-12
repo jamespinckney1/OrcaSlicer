@@ -505,6 +505,48 @@ int main(int argc, char** argv)
     }
 
     {
+        // A first layer in two filaments, like a badge: a black disc with a white inlay (T1) inside it. Each filament is
+        // judged by its own colour, and the inlay a few millimetres off where the calibration projects it is no hole;
+        // bare plate inside the black is still one, whichever filament comes first.
+        const uint8_t black[3] = {14, 14, 16};
+        Box l{120, 140, 120, 180, 0.2, {}}, r{160, 180, 120, 180, 0.2, {}}, f{140, 160, 120, 135, 0.2, {}}, b{140, 160, 165, 180, 0.2, {}};
+        Box inlay{140, 160, 135, 165, 0.2, {}};
+        for (Box* q : {&l, &r, &f, &b}) std::memcpy(q->col, black, 3);
+        std::memcpy(inlay.col, white, 3);
+        GCodeModel mm = make_model({l, r, f, b, inlay}, 0.2);
+        for (Segment& sg : mm.segments) {
+            sg.w    = 1.0f;
+            sg.tool = sg.x0 >= 140 && sg.x1 <= 160 && sg.y0 > 135 && sg.y0 < 165 ? 1 : 0;
+        }
+        mm.filament_colours = {"#000000", "#F5F5F0"};
+        Checkpoint fl; fl.kind = CheckpointKind::FirstLayer; fl.layer = 1; fl.segments_done = mm.layer_first_segment[1];
+        Box shifted = inlay; shifted.x0 += 4; shifted.x1 += 4; shifted.y0 -= 3; shifted.y1 -= 3;
+        Box r_cut = r; r_cut.x0 = 164; // the shifted inlay covers the black's first 4 mm on its right
+        Box l1{120, 124, 120, 180, 0.2, {}}, l2{138, 140, 120, 180, 0.2, {}}, l3{124, 138, 120, 138, 0.2, {}}, l4{124, 138, 156, 180, 0.2, {}};
+        for (Box* q : {&l1, &l2, &l3, &l4}) std::memcpy(q->col, black, 3);
+        for (int first : {0, 1}) {
+            mm.first_tool = first;
+            auto rm = compare(mm, fl, cal, base, Z0, render(truth, 5.2, {l, r, f, b, inlay}), 5.2);
+            report(first ? "M two filaments, white first" : "M two filaments, black first", rm);
+            CHECK(rm.verdict == Verdict::Pass, "M passes with T%d first (patch %.0f mm2)", first, rm.first_layer_patch_mm2);
+            rm = compare(mm, fl, cal, base, Z0, render(truth, 5.2, {l, r_cut, f, b, shifted}), 5.2);
+            report("M2 inlay printed 5 mm off its projection", rm);
+            CHECK(rm.verdict == Verdict::Pass, "M2 passes with T%d first (patch %.0f mm2)", first, rm.first_layer_patch_mm2);
+            rm = compare(mm, fl, cal, base, Z0, render(truth, 5.2, {l1, l2, l3, l4, r, f, b, inlay}), 5.2);
+            report("M3 bare patch inside the black", rm);
+            CHECK(rm.verdict == Verdict::Fail, "M3 fails with T%d first (patch %.0f mm2)", first, rm.first_layer_patch_mm2);
+        }
+        GCodeModel one = mm; // the same disc all in black: the patch reads the same
+        for (Segment& sg : one.segments) sg.tool = 0;
+        one.first_tool = 0;
+        one.filament_colours = {"#000000"};
+        Box solid_inlay = inlay; std::memcpy(solid_inlay.col, black, 3);
+        auto r1 = compare(one, fl, cal, base, Z0, render(truth, 5.2, {l1, l2, l3, l4, r, f, b, solid_inlay}), 5.2);
+        report("M4 bare patch, one filament", r1);
+        CHECK(r1.verdict == Verdict::Fail, "M4 fails (patch %.0f mm2)", r1.first_layer_patch_mm2);
+    }
+
+    {
         // A tall thin panel knocked over between checkpoints: it lies on its face just in front of where it stood, inside
         // the margin around the print, so it is not unexpected material. The previous checkpoint's photo still showed it
         // standing; that material is gone now.

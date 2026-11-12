@@ -339,8 +339,14 @@ purge lines count as expected material.
     fills at least 60% of the cell; sparse support base and outlines are left out) are compared with the
     part itself: with light filament a cell darker than half the part's median brightness is a hole
     (bare plate, or plate in the shadow of a lifted flap; comparing with the part, not the reference,
-    ignores a spot that glinted in the reference). As for missing material, an edge cell next to a cell
-    showing material is not a hole. The check fails when 25% of a part's solid cells are holes, or when holes form a patch of 60 mm2 at least 4 mm inside the part. On the saved jobs good
+    ignores a spot that glinted in the reference). With dark filament a hole is a cell that barely changed
+    and kept the plate's colour: glossy black under the case light's reflection can look as bright as the
+    plate, but neutral where the bronze plate is warm, so a cell whose warmth ((R-B)/brightness) moved 0.3
+    more than the empty plate's did has material on it (Lizard badge: plate within -0.13..0.15, the black
+    cells read as holes -0.64..-0.43). A first layer in several filaments (a black disc with a green inlay)
+    gets each filament's colour; the calibration cannot place an inlay a few millimetres wide cell by cell,
+    so plate that looks like any of the layer's filaments is left out and a hole looks like none of the
+    part's filaments. As for missing material, an edge cell next to a cell showing material is not a hole. The check fails when 25% of a part's solid cells are holes, or when holes form a patch of 60 mm2 at least 4 mm inside the part. On the saved jobs good
     first layers reached 10% and 8 mm2; a peeled, folded one 392 mm2. Holes are drawn orange.
   - Reference mismatch: a hand in the reference photo blocks and bounces the chamber light, so patches of
     plate change brightness once it is gone (on the gold plate, a patch read as 21 cm2 of black filament).

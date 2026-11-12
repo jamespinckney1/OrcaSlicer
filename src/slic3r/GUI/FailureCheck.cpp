@@ -13,6 +13,7 @@
 #include <fstream>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
@@ -149,11 +150,13 @@ const Checkpoint* GCodeModel::checkpoint(int index) const
     return nullptr;
 }
 
-std::string GCodeModel::first_layer_colour() const
+std::string GCodeModel::first_layer_colour() const { return filament_colour(first_tool); }
+
+std::string GCodeModel::filament_colour(int tool) const
 {
-    if (first_tool < 0 || size_t(first_tool) >= filament_colours.size())
+    if (tool < 0 || size_t(tool) >= filament_colours.size())
         return {};
-    std::string c = filament_colours[size_t(first_tool)];
+    std::string c = filament_colours[size_t(tool)];
     for (char& ch : c)
         ch = char(std::toupper(static_cast<unsigned char>(ch)));
     // Orca's default first filament colour: most likely never set, so it says nothing about the spool. A clear
@@ -209,6 +212,7 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
     size_t object_start = std::string::npos;
     size_t travel_start = std::string::npos; // first line of the current run of moves that do not extrude
     bool   baseline_seen = false;
+    int    tool          = 0; // the active T number
 
     auto new_layer = [&](size_t at_line) {
         if (out.layer_first_segment.empty() && out.segments.empty())
@@ -227,7 +231,7 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
         // reference photo after it (jobs uploaded before the photo moved ahead of the purge line).
         if (out.layer_first_segment.empty() && start_checkpoint && !baseline_seen)
             return;
-        out.segments.push_back({float(ax), float(ay), float(bx), float(by), float(sz), float(width)});
+        out.segments.push_back({float(ax), float(ay), float(bx), float(by), float(sz), float(width), tool});
         out.segment_line.push_back(line_no);
         if (!out.layer_z.empty() && out.layer_z.back() < 0)
             out.layer_z.back() = sz;
@@ -406,8 +410,10 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
                 }
                 x = nx; y = ny; z = nz;
             }
-        } else if (cmd.size() >= 2 && cmd[0] == 'T' && std::isdigit(static_cast<unsigned char>(cmd[1])) && out.segments.empty()) {
-            out.first_tool = std::atoi(cmd.c_str() + 1);
+        } else if (cmd.size() >= 2 && cmd[0] == 'T' && std::isdigit(static_cast<unsigned char>(cmd[1]))) {
+            tool = std::atoi(cmd.c_str() + 1);
+            if (out.segments.empty())
+                out.first_tool = tool;
         } else if (cmd.size() >= 3 && (cmd[0] == 'M' || cmd[0] == 'm')) {
             const int mcode = std::atoi(cmd.c_str() + 1);
             if (mcode == 82) abs_e = true;
@@ -1254,6 +1260,9 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
     allowed.cell = cell;
     Grid footprint = allowed;
     std::vector<float> coverage(size_t(W) * H, 0.f);
+    // The latest layer's coverage per filament: a first layer can mix filaments (a badge's black disc with a green
+    // inlay), and each cell is judged against the colour of the filament that covers most of it.
+    std::map<int, std::vector<float>> tool_coverage;
     const size_t done = std::min(cp.segments_done, model.segments.size());
     // The start G-code's purge line, when the reference photo came before it: material, but not part of any layer.
     for (size_t i = 0; i < std::min(done, model.layer_first_segment.empty() ? size_t(0) : model.layer_first_segment[0]); ++i)
@@ -1277,6 +1286,9 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             for (size_t i = a; i < b; ++i) {
                 rasterize(footprint, pm, model.segments[i], -current_z);
                 accumulate_coverage(coverage, footprint, pm, model.segments[i], -current_z);
+                std::vector<float>& tc = tool_coverage[model.segments[i].tool];
+                tc.resize(coverage.size(), 0.f);
+                accumulate_coverage(tc, footprint, pm, model.segments[i], -current_z);
             }
     }
     // Material the reference already shows (a reference taken at a later checkpoint): it cannot change any more.
@@ -1289,6 +1301,31 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
     Grid solid = footprint;
     for (size_t i = 0; i < solid.v.size(); ++i)
         solid.v[i] = solid.v[i] && coverage[i] >= 0.6f * float(cell * cell) && !in_base.v[i];
+    // Each footprint cell's filament (the one covering most of it), as one mask per filament so the alignment below
+    // moves them with the footprint. Only kept when the layer mixes filaments.
+    std::vector<int>                  mask_tool;
+    std::vector<std::vector<uint8_t>> tool_mask;
+    if (tool_coverage.size() > 1) {
+        for (const auto& tc : tool_coverage) {
+            mask_tool.push_back(tc.first);
+            tool_mask.emplace_back(footprint.v.size(), 0);
+        }
+        for (size_t i = 0; i < footprint.v.size(); ++i) {
+            if (!footprint.v[i])
+                continue;
+            size_t best = 0;
+            float  best_cov = -1.f;
+            size_t k = 0;
+            for (const auto& tc : tool_coverage) {
+                if (tc.second[i] > best_cov) {
+                    best_cov = tc.second[i];
+                    best     = k;
+                }
+                ++k;
+            }
+            tool_mask[best][i] = 1;
+        }
+    }
     // Exposure drift: the camera re-exposes when bright parts fill the view, which shifts the whole
     // plate. Measure it only on plate well away (16 mm) from anything the G-code prints, as the median
     // brightness ratio, so neither the parts nor a failure can skew it.
@@ -1493,6 +1530,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             }
         }
         Grid new_allowed = allowed, new_footprint = footprint, new_solid = solid;
+        std::vector<std::vector<uint8_t>> new_tool_mask(tool_mask.size(), std::vector<uint8_t>(footprint.v.size(), 0));
         std::fill(new_solid.v.begin(), new_solid.v.end(), 0);
         std::fill(new_allowed.v.begin(), new_allowed.v.end(), 0);
         std::fill(new_footprint.v.begin(), new_footprint.v.end(), 0);
@@ -1601,34 +1639,30 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 if (xx >= 0 && yy >= 0 && xx < W && yy < H)
                     new_allowed.at(xx, yy) = 1;
             }
-            std::vector<size_t> fp_cells_g;
-            if (bs == 1.0) {
-                for (size_t i = 0; i < label.size(); ++i)
-                    if (label[i] == int(g) && footprint.v[i])
-                        fp_cells_g.push_back(i);
-            } else
-                fp_cells_g = scaled(bs, footprint.v);
-            for (size_t i : fp_cells_g) {
-                const int xx = int(i % W) + bx, yy = int(i / W) + by;
-                if (xx >= 0 && yy >= 0 && xx < W && yy < H)
-                    new_footprint.at(xx, yy) = 1;
-            }
-            std::vector<size_t> solid_g;
-            if (bs == 1.0) {
-                for (size_t i = 0; i < label.size(); ++i)
-                    if (label[i] == int(g) && solid.v[i])
-                        solid_g.push_back(i);
-            } else
-                solid_g = scaled(bs, solid.v);
-            for (size_t i : solid_g) {
-                const int xx = int(i % W) + bx, yy = int(i / W) + by;
-                if (xx >= 0 && yy >= 0 && xx < W && yy < H)
-                    new_solid.at(xx, yy) = 1;
-            }
+            // This group's cells of a mask, scaled and shifted like the outline.
+            auto move = [&](const std::vector<uint8_t>& src, std::vector<uint8_t>& dst) {
+                std::vector<size_t> moved;
+                if (bs == 1.0) {
+                    for (size_t i = 0; i < label.size(); ++i)
+                        if (label[i] == int(g) && src[i])
+                            moved.push_back(i);
+                } else
+                    moved = scaled(bs, src);
+                for (size_t i : moved) {
+                    const int xx = int(i % W) + bx, yy = int(i / W) + by;
+                    if (xx >= 0 && yy >= 0 && xx < W && yy < H)
+                        dst[size_t(yy) * W + xx] = 1;
+                }
+            };
+            move(footprint.v, new_footprint.v);
+            move(solid.v, new_solid.v);
+            for (size_t k = 0; k < tool_mask.size(); ++k)
+                move(tool_mask[k], new_tool_mask[k]);
         }
         allowed   = new_allowed;
         footprint = new_footprint;
         solid     = new_solid;
+        tool_mask = new_tool_mask;
         res.expected = allowed.v;
     }
     // Margin for what the offset does not absorb: 8 mm, plus the printed height up to 24 mm, since a tall part
@@ -1892,15 +1926,37 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
     // compare the filament colour from the G-code with the plate where the part should be. The plate's
     // brightness varies across the photo (lit glitter at the front, nearly black at the back of a dark plate),
     // so one part can stand out at the front and be invisible at the back; cells where the plate looks like
-    // the filament prove nothing either way and are left out.
-    const std::string    colour = model.first_layer_colour();
-    const long           rgb    = colour.empty() ? 0 : std::strtol(colour.c_str() + 1, nullptr, 16);
-    const double         fr = (rgb >> 16) & 0xFF, fg = (rgb >> 8) & 0xFF, fb = rgb & 0xFF;
+    // the filament prove nothing either way and are left out. A layer can mix filaments; look 0 is the first-layer
+    // filament, and with a mix each filament's cells (tool_mask) get their own look. The calibration is good to about
+    // a centimetre, finer than an inlay a few millimetres wide, so a cell's filament is only roughly known: plate
+    // that looks like any of the layer's filaments is left out, and holes are judged against all of a part's.
+    const std::string colour = model.first_layer_colour();
+    struct FilamentLook
+    {
+        bool   known = false;
+        double r = 0, g = 0, b = 0;
+    };
+    std::vector<FilamentLook> look(1 + tool_mask.size());
+    std::vector<uint8_t>      cell_look(size_t(W) * H, 0);
+    for (size_t k = 0; k < look.size(); ++k) {
+        const std::string c = k == 0 ? colour : model.filament_colour(mask_tool[k - 1]);
+        if (c.empty())
+            continue;
+        const long rgb = std::strtol(c.c_str() + 1, nullptr, 16);
+        look[k]        = {true, double((rgb >> 16) & 0xFF), double((rgb >> 8) & 0xFF), double(rgb & 0xFF)};
+        if (k > 0)
+            for (size_t i = 0; i < cell_look.size(); ++i)
+                if (tool_mask[k - 1][i])
+                    cell_look[i] = uint8_t(k);
+    }
     std::vector<uint8_t> hidden(size_t(W) * H, 0);
-    if (!colour.empty())
-        for (size_t i = 0; i < hidden.size(); ++i)
-            hidden[i] = std::sqrt((fr - base[i * 3]) * (fr - base[i * 3]) + (fg - base[i * 3 + 1]) * (fg - base[i * 3 + 1]) +
-                                  (fb - base[i * 3 + 2]) * (fb - base[i * 3 + 2])) < 90.0;
+    for (size_t i = 0; i < hidden.size(); ++i)
+        for (size_t k = tool_mask.empty() ? 0 : 1; k < look.size() && !hidden[i]; ++k) {
+            const FilamentLook& f = look[k];
+            if (f.known)
+                hidden[i] = std::sqrt((f.r - base[i * 3]) * (f.r - base[i * 3]) + (f.g - base[i * 3 + 1]) * (f.g - base[i * 3 + 1]) +
+                                      (f.b - base[i * 3 + 2]) * (f.b - base[i * 3 + 2])) < 90.0;
+        }
     int unexpected = 0, fp_cells = 0, fp_missing = 0;
     for (int gy = 0; gy < H; ++gy)
         for (int gx = 0; gx < W; ++gx) {
@@ -1944,38 +2000,66 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         res.reasons.push_back(buf);
         fail = true;
     }
-    // Does the filament stand out from the plate across the parts as a whole?
-    bool visible = false;
-    if (!colour.empty()) {
-        double pr = 0, pg = 0, pb = 0;
-        int    n  = 0;
+    // Does each filament stand out from the plate across the parts it covers as a whole?
+    std::vector<uint8_t> look_visible(look.size(), 0);
+    {
+        std::vector<double> pr(look.size(), 0), pg(look.size(), 0), pb(look.size(), 0);
+        std::vector<int>    n(look.size(), 0);
         for (int gy = 0; gy < H; ++gy)
             for (int gx = 0; gx < W; ++gx) {
                 const size_t i = size_t(gy) * W + gx;
                 if (!valid[i] || !core.get(gx, gy))
                     continue;
-                pr += base[i * 3]; pg += base[i * 3 + 1]; pb += base[i * 3 + 2];
-                ++n;
+                const uint8_t k = cell_look[i];
+                pr[k] += base[i * 3]; pg[k] += base[i * 3 + 1]; pb[k] += base[i * 3 + 2];
+                ++n[k];
             }
-        if (n > 0)
-            visible = std::sqrt((fr - pr / n) * (fr - pr / n) + (fg - pg / n) * (fg - pg / n) + (fb - pb / n) * (fb - pb / n)) >= 90.0;
+        for (size_t k = 0; k < look.size(); ++k)
+            if (look[k].known && n[k] > 0) {
+                const double dr = look[k].r - pr[k] / n[k], dg = look[k].g - pg[k] / n[k], db = look[k].b - pb[k] / n[k];
+                look_visible[k] = std::sqrt(dr * dr + dg * dg + db * db) >= 90.0;
+            }
     }
+    const bool visible = std::any_of(look_visible.begin(), look_visible.end(), [](uint8_t v) { return v != 0; });
     const bool first_layer = cp.kind == CheckpointKind::Early || cp.kind == CheckpointKind::FirstLayer;
     // First layer, part by part and cell by cell: a torn, lifted or dragged first layer leaves holes of a few
     // millimetres that the 6 mm smoothing above fills in, and a healthy part next to it dilutes the plate-wide
     // fraction. With a filament the camera can see, each part's own first layer must show material almost
     // everywhere.
     if (first_layer && visible) {
-        // The first layer is printed in one filament: is it much lighter than the plate?
-        bool first_light = false;
+        // Which filaments are much lighter than the plate?
+        std::vector<uint8_t> look_light(look.size(), 0);
         {
-            const double fl = 0.299 * fr + 0.587 * fg + 0.114 * fb;
             std::vector<float> plate;
             for (size_t i = 0; i < background.size(); ++i)
                 if (background[i])
                     plate.push_back(float((base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0));
-            first_light = fl >= (plate.empty() ? 128.0 : median(plate)) + 60.0;
+            const double plate_lum = plate.empty() ? 128.0 : median(plate);
+            for (size_t k = 0; k < look.size(); ++k)
+                look_light[k] = look[k].known && 0.299 * look[k].r + 0.587 * look[k].g + 0.114 * look[k].b >= plate_lum + 60.0;
         }
+        // Glossy dark filament under the case light's reflection reflects the light too and can look as bright as the
+        // plate there, but not the same colour: the bronze plate is warm, the reflection off the filament neutral. The
+        // plate's own warmth barely moves between the photos (the camera re-exposes, but a gain keeps the ratio), so
+        // a cell whose warmth moved clearly more than the empty plate's did has something on it. Measured on the shop's
+        // Lizard badge (black PETG): empty plate -0.13..0.15, the cells read as holes -0.64..-0.43.
+        auto warmth = [](const std::vector<float>& img, size_t i) {
+            const double m = (img[i * 3] + img[i * 3 + 1] + img[i * 3 + 2]) / 3.0;
+            return m >= 12.0 ? (img[i * 3] - img[i * 3 + 2]) / m : 0.0;
+        };
+        double warmth_drift = 0;
+        {
+            std::vector<float> d;
+            for (size_t i = 0; i < background.size(); ++i)
+                if (background[i])
+                    d.push_back(float(warmth(cur, i) - warmth(base, i)));
+            if (d.size() >= 50)
+                warmth_drift = median(d);
+        }
+        auto colour_moved = [&](size_t i) {
+            return (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f >= 30.0f &&
+                   std::abs(warmth(cur, i) - warmth(base, i) - warmth_drift) >= 0.3;
+        };
         std::vector<uint8_t> seen(size_t(W) * H, 0), hole_cell(size_t(W) * H, 0);
         for (size_t start = 0; start < seen.size(); ++start) {
             if (seen[start] || !core.v[start] || !valid[start])
@@ -1999,37 +2083,48 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                     }
                 }
             }
-            // Light filament: a hole is a cell clearly darker than the part itself now (bare plate, or plate in
-            // the shadow of a lifted flap). Comparing with the part, not with the reference photo, keeps a spot of
-            // plate that happened to glint in the reference from reading as "did not brighten".
+            // The part's filaments that the camera can see; with none, its cells prove nothing.
+            std::vector<size_t> part_looks;
+            for (size_t i : part)
+                if (look_visible[cell_look[i]] && std::find(part_looks.begin(), part_looks.end(), cell_look[i]) == part_looks.end())
+                    part_looks.push_back(cell_look[i]);
+            if (part_looks.empty())
+                continue;
+            // Light filament: a hole is a cell clearly darker than the part's other cells of that filament now (bare
+            // plate, or plate in the shadow of a lifted flap). Comparing with the part, not with the reference photo,
+            // keeps a spot of plate that happened to glint in the reference from reading as "did not brighten".
             auto lum_now = [&](size_t i) { return (cur[i * 3] + cur[i * 3 + 1] + cur[i * 3 + 2]) * cell_gain[i] / 3.0f; };
-            float part_lum = 0;
-            if (first_light) {
+            std::vector<float> part_lum(look.size(), -1.f);
+            for (size_t k : part_looks) {
                 std::vector<float> l;
-                l.reserve(part.size());
-                for (size_t i : part)
-                    if (solid.v[i])
-                        l.push_back(lum_now(i));
-                if (l.empty())
-                    continue;
-                part_lum = float(median(l));
+                if (look_light[k])
+                    for (size_t i : part)
+                        if (solid.v[i] && cell_look[i] == k)
+                            l.push_back(lum_now(i));
+                if (!l.empty())
+                    part_lum[k] = float(median(l));
             }
             int n = 0;
             for (size_t i : part)
                 n += solid.v[i] && !hidden[i] ? 1 : 0;
             // Otherwise a hole is a cell that barely changed. Under the light's reflection on the plate, glossy dark
             // filament reflects the light too and darkens the cell by only a quarter, which can stay within the
-            // glitter's noise; bare plate keeps its brightness, so a cell that got clearly darker has material on it.
+            // glitter's noise; bare plate keeps its brightness and colour, so a cell that got clearly darker or changed
+            // colour has material on it. A hole looks like none of the part's filaments.
             auto bare = [&](size_t i) {
-                if (first_light)
-                    return lum_now(i) < 0.5f * part_lum;
                 const float lum_ref = (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f;
-                return diff[i] <= std::max(res.threshold, texture_k * ref_texture[i]) && lum_now(i) >= 0.85f * lum_ref;
+                for (size_t k : part_looks) {
+                    if (look_light[k] ? part_lum[k] >= 0.f && lum_now(i) >= 0.5f * part_lum[k] :
+                                        diff[i] > std::max(res.threshold, texture_k * ref_texture[i]) || lum_now(i) < 0.85f * lum_ref ||
+                                            colour_moved(i))
+                        return false;
+                }
+                return true;
             };
             int holes = 0;
             for (size_t i : part) {
                 if (!solid.v[i] || hidden[i])
-                    continue; // sparse support base or outline (not a solid first layer), or plate that looks like the filament
+                    continue; // sparse support base or outline (not a solid first layer), or plate that looks like a filament
                 // On the part's edge, material seen one cell (2 mm) away is leftover calibration error rather than a
                 // hole; a thin part (a ring a few millimetres wide) is all edge.
                 const int cx = int(i % W), cy = int(i / W);
