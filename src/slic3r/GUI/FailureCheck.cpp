@@ -1949,13 +1949,54 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 if (tool_mask[k - 1][i])
                     cell_look[i] = uint8_t(k);
     }
+    // Above the first layers the bed has dropped into the chamber, and the plate at the back or inside a tall part's
+    // walls gets as dark in the current photo as black plastic. The tone curve then maps a dark wall top to the same
+    // brightness the plate had in the reference, and the wall cannot show as changed. Lit black plastic is a little
+    // brighter than the camera's black level (the darkest 5% of the photo): take half a tone-curve band above it.
+    // Where dark filament of that brightness would not pass the change test above (the same smoothing and the same
+    // texture-raised threshold), the cell proves nothing either way.
+    const bool           upper_layers = cp.kind != CheckpointKind::Early && cp.kind != CheckpointKind::FirstLayer;
+    std::vector<uint8_t> dark_unseen;
+    if (upper_layers && !current.rgb.empty()) {
+        std::vector<float> lums;
+        lums.reserve(current.rgb.size() / 3);
+        for (size_t p = 0; p + 2 < current.rgb.size(); p += 3)
+            lums.push_back((current.rgb[p] + current.rgb[p + 1] + current.rgb[p + 2]) / 3.f);
+        std::nth_element(lums.begin(), lums.begin() + lums.size() / 20, lums.end());
+        const double       black_now = lums[lums.size() / 20] + 8.0;
+        const double       black_ref = black_now * tone_gain(black_now);
+        std::vector<float> pred(size_t(W) * H, 0);
+        for (size_t i = 0; i < pred.size(); ++i)
+            if (valid[i])
+                pred[i] = float(std::abs((base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0 - black_ref));
+        dark_unseen.assign(pred.size(), 0);
+        for (int gy = 0; gy < H; ++gy)
+            for (int gx = 0; gx < W; ++gx) {
+                const size_t i = size_t(gy) * W + gx;
+                if (!valid[i])
+                    continue;
+                double s = 0;
+                int    n = 0;
+                for (int dy = -1; dy <= 1; ++dy)
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        const int xx = gx + dx, yy = gy + dy;
+                        if (xx >= 0 && yy >= 0 && xx < W && yy < H && valid[size_t(yy) * W + xx]) {
+                            s += pred[size_t(yy) * W + xx];
+                            ++n;
+                        }
+                    }
+                dark_unseen[i] = s / n <= std::max(res.threshold, texture_k * ref_texture[i]);
+            }
+    }
     std::vector<uint8_t> hidden(size_t(W) * H, 0);
     for (size_t i = 0; i < hidden.size(); ++i)
         for (size_t k = tool_mask.empty() ? 0 : 1; k < look.size() && !hidden[i]; ++k) {
             const FilamentLook& f = look[k];
-            if (f.known)
-                hidden[i] = std::sqrt((f.r - base[i * 3]) * (f.r - base[i * 3]) + (f.g - base[i * 3 + 1]) * (f.g - base[i * 3 + 1]) +
-                                      (f.b - base[i * 3 + 2]) * (f.b - base[i * 3 + 2])) < 90.0;
+            if (!f.known)
+                continue;
+            hidden[i] = std::sqrt((f.r - base[i * 3]) * (f.r - base[i * 3]) + (f.g - base[i * 3 + 1]) * (f.g - base[i * 3 + 1]) +
+                                  (f.b - base[i * 3 + 2]) * (f.b - base[i * 3 + 2])) < 90.0 ||
+                        (!dark_unseen.empty() && dark_unseen[i] && (f.r + f.g + f.b) / 3.0 < 64.0);
         }
     int unexpected = 0, fp_cells = 0, fp_missing = 0;
     for (int gy = 0; gy < H; ++gy)

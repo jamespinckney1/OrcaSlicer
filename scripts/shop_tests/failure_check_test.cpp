@@ -96,7 +96,9 @@ static TruthCam make_cam()
 struct Box { double x0, x1, y0, y1, height; uint8_t col[3]; };
 
 // Ray-traced scene: plate (0..305) at frame height -Z, boxes standing on it, the parked toolhead.
-static Image render(const TruthCam& cam, double Z, const std::vector<Box>& boxes, double gain = 1.0, double noise = 3.0)
+// plate_gain dims the plate alone: deep in the chamber the plate gets darker than the parts' lit tops.
+static Image render(const TruthCam& cam, double Z, const std::vector<Box>& boxes, double gain = 1.0, double noise = 3.0,
+                    double plate_gain = 1.0)
 {
     Image img; img.w = cam.w; img.h = cam.h; img.rgb.assign(size_t(img.w) * img.h * 3, 0);
     std::vector<Box> all = boxes;
@@ -116,7 +118,7 @@ static Image render(const TruthCam& cam, double Z, const std::vector<Box>& boxes
                         const uint32_t hsh = uint32_t(int(p.x() * 3) * 73856093) ^ uint32_t(int(p.y() * 3) * 19349663);
                         const double sparkle = ((hsh >> 7) % 100) < 4 ? 60 : 0;
                         const double g = 58 + ((hsh >> 3) % 21) - 10 + sparkle;
-                        col[0] = g; col[1] = g; col[2] = g + 3;
+                        col[0] = g * plate_gain; col[1] = g * plate_gain; col[2] = (g + 3) * plate_gain;
                     } else { col[0] = col[1] = col[2] = 30; }
                 }
             }
@@ -573,6 +575,33 @@ int main(int argc, char** argv)
         r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {part, panel}), Zc, Alignment(), 0, before, Zp, prev.index);
         report("L2 tall panel still standing", r);
         CHECK(r.verdict == Verdict::Pass && r.gone_blocks < 8, "L2 passes (gone: %d blocks)", r.gone_blocks);
+    }
+
+    {
+        // A tall black part 50 mm up: the bed has dropped deep into the chamber and the plate is now as dark as the black
+        // wall tops, so the tone curve maps them to the plate's reference brightness. Those cells prove nothing; with the
+        // plate still lit, a black part that is gone is still caught.
+        const uint8_t black[3] = {22, 22, 24};
+        Box part{120, 180, 120, 180, 50, {}};
+        std::memcpy(part.col, black, 3);
+        GCodeModel sm = make_model({part}, 50);
+        sm.filament_colours = {"#000000"};
+        Checkpoint cp; cp.kind = CheckpointKind::Progress; cp.percent = 20;
+        cp.layer = sm.layer_first_segment.size() - 1; cp.segments_done = sm.segments.size();
+        const double Zc = 50 + 5;
+        auto r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {part}, 1.0, 3.0, 0.4), Zc);
+        report("N black part, plate dark deep in the chamber", r);
+        CHECK(r.verdict == Verdict::Pass, "N passes (missing %.0f%% of %d cells)", r.missing_fraction * 100.0, r.footprint_cells);
+        r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {}), Zc);
+        report("N2 black part gone from the bed, plate lit", r);
+        CHECK(r.verdict == Verdict::Fail && r.missing_fraction >= 0.6, "N2 fails (missing %.0f%% of %d cells)", r.missing_fraction * 100.0,
+              r.footprint_cells);
+        // Knocked over onto the plate: the dark part itself now teaches the tone curve that dark is plate, so the
+        // latest layer proves little, but the part lies where the G-code has no material.
+        Box moved = part; moved.x0 -= 60; moved.x1 -= 60; moved.y0 -= 70; moved.y1 -= 70; moved.height = 6;
+        r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {moved}), Zc);
+        report("N3 black part knocked over onto the plate, plate lit", r);
+        CHECK(r.verdict == Verdict::Fail && r.unexpected_mm2 >= 300.0, "N3 fails (unexpected %.0f mm2)", r.unexpected_mm2);
     }
 
     // ---------- 5. calibration from a test print ----------

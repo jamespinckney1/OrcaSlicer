@@ -323,6 +323,14 @@ purge lines count as expected material.
     ring a few millimetres wide is all edge). Fewer than 30 cells (a thin wall or post) are not judged:
     high up, a cell or two of calibration error puts thin features on the parts' own shaded walls, which
     look as dark as the plate.
+    Above the first layers, cells where dark filament could not show as a change are left out too. Deep in
+    the chamber, the plate at the back or inside a tall part's walls gets as dark as black plastic, and the
+    tone curve maps a black wall top to the plate's reference brightness. Black plastic is taken as half a
+    tone-curve band above the camera's black level (the photo's darkest 5%). A cell is left out when that
+    brightness, through the tone curve, would not pass the change test: the same 3 x 3 smoothing and the
+    same texture-raised threshold. A dark part knocked over onto the plate can teach the tone curve that
+    dark is plate, which leaves out the latest layer; it is then caught as material where the G-code has
+    none.
   - Gone since the previous checkpoint (after the first layer, filament much lighter than the plate): a
     part that fell over lands beside the print, inside the margin, and its old place shows plate again,
     but so do the parts' shaded side walls when compared with the empty plate. So the material printed by
