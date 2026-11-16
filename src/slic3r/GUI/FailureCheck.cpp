@@ -1671,8 +1671,67 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
     // that fell over beside the print.
     const double printed_height = cp.layer > 0 && cp.layer <= model.layer_z.size() ? model.layer_z[cp.layer - 1] : 0.0;
     const int    margin_cells   = 4 + int(std::ceil(std::min(printed_height, 24.0) / cell));
-    const Grid allowed_wide = dilate(allowed, margin_cells);
-    const Grid allowed_far  = dilate(allowed_wide, 4); // a further 16 mm
+    Grid       allowed_wide = dilate(allowed, margin_cells);
+    // Plate the part closes in on every side (the inside of a box or frame) sits in a well whose light changes as
+    // the walls grow, much further in than the 24 mm above: inside the shop's 22 cm riser frame, plate 4-6 cm from
+    // the walls changed as much as black plastic would. There the margin grows with the full printed height. A
+    // part that falls over lands outside the walls, where the capped margin still applies.
+    {
+        const size_t         n = allowed.v.size();
+        std::vector<uint8_t> outside(n, 0);
+        std::vector<size_t>  stack;
+        auto reach_out = [&](int x, int y) {
+            const size_t i = size_t(y) * W + x;
+            if (!allowed.v[i] && !outside[i]) {
+                outside[i] = 1;
+                stack.push_back(i);
+            }
+        };
+        for (int x = 0; x < W; ++x) {
+            reach_out(x, 0);
+            reach_out(x, H - 1);
+        }
+        for (int y = 0; y < H; ++y) {
+            reach_out(0, y);
+            reach_out(W - 1, y);
+        }
+        // 4-connected, so a wall drawn as a diagonal staircase of cells still closes.
+        while (!stack.empty()) {
+            const int x = int(stack.back() % W), y = int(stack.back() / W);
+            stack.pop_back();
+            if (x > 0) reach_out(x - 1, y);
+            if (x + 1 < W) reach_out(x + 1, y);
+            if (y > 0) reach_out(x, y - 1);
+            if (y + 1 < H) reach_out(x, y + 1);
+        }
+        // Distance in cells from the part, measured like dilate() (a square around each cell).
+        std::vector<int>    dist(n, -1);
+        std::vector<size_t> queue;
+        for (size_t i = 0; i < n; ++i)
+            if (allowed.v[i]) {
+                dist[i] = 0;
+                queue.push_back(i);
+            }
+        for (size_t q = 0; q < queue.size(); ++q) {
+            const int x = int(queue[q] % W), y = int(queue[q] / W);
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx) {
+                    const int xx = x + dx, yy = y + dy;
+                    if (xx < 0 || yy < 0 || xx >= W || yy >= H)
+                        continue;
+                    const size_t j = size_t(yy) * W + xx;
+                    if (dist[j] < 0) {
+                        dist[j] = dist[queue[q]] + 1;
+                        queue.push_back(j);
+                    }
+                }
+        }
+        const int reach = 4 + int(std::ceil(printed_height / cell));
+        for (size_t i = 0; i < n; ++i)
+            if (!outside[i] && dist[i] >= 0 && dist[i] <= reach)
+                allowed_wide.v[i] = 1;
+    }
+    const Grid allowed_far = dilate(allowed_wide, 4); // a further 16 mm
     Grid core = erode4(footprint);
     for (size_t i = 0; i < core.v.size(); ++i)
         core.v[i] = core.v[i] && !in_base.v[i];

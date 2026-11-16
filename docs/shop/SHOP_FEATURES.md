@@ -301,7 +301,10 @@ purge lines count as expected material.
     8 mm plus the printed height up to 24 mm (tall parts cast shadows and reflect light; beside a 150 mm
     part the reflections stayed within 8 + 12 mm, while the full height hid a tall panel that fell over
     beside the print), counted only where at least 32 mm2 lies a further 16 mm out; 3 cm2 or more fails
-    the check.
+    the check. Plate the part closes in on every side (the inside of a box or frame, found by flooding
+    the plate from the bed's edge without crossing the part) gets the full printed height instead of the
+    24 mm cap: inside a 22 cm riser frame the plate 4-6 cm from the walls darkened as much as black
+    plastic would. A part that falls over lands outside the walls, where the cap still holds.
   - Reflections: the plate mirrors the lit toolhead parked at the back and the vertical guide rods
     beside it, and the reflections move as the bed drops. The mirror image of the toolhead's lower 20 mm
     (the shroud) is masked in each photo at its own bed height. A vertical rod's reflection continues

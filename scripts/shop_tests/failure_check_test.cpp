@@ -604,6 +604,48 @@ int main(int argc, char** argv)
         CHECK(r.verdict == Verdict::Fail && r.unexpected_mm2 >= 300.0, "N3 fails (unexpected %.0f mm2)", r.unexpected_mm2);
     }
 
+    {
+        // A tall open frame: the plate inside it is a well whose light changes as the walls grow. A dark patch on
+        // that plate more than the usual 32 mm from the walls (but within the walls' height) is the frame's own
+        // shading. The same patch beside the frame, or inside a frame further in than its walls are tall, counts.
+        const uint8_t grey[3] = {150, 150, 155}, dark[3] = {24, 24, 26};
+        std::vector<Box> frame = {{120, 300, 90, 96, 40, {}}, {120, 300, 294, 300, 40, {}}, {120, 126, 90, 300, 40, {}},
+                                  {294, 300, 90, 300, 40, {}}};
+        for (Box& b : frame)
+            std::memcpy(b.col, grey, 3);
+        GCodeModel sm = make_model(frame, 40);
+        Checkpoint cp; cp.kind = CheckpointKind::Progress; cp.percent = 20;
+        cp.layer = sm.layer_first_segment.size() - 1; cp.segments_done = sm.segments.size();
+        const double Zc = 40 + 5;
+        auto with_patch = [&](double x0, double y0, double size) {
+            std::vector<Box> scene = frame;
+            Box p{x0, x0 + size, y0, y0 + size, 0.4, {}};
+            std::memcpy(p.col, dark, 3);
+            scene.push_back(p);
+            return render(truth, Zc, scene);
+        };
+        auto r = compare(sm, cp, cal, base, Z0, with_patch(222, 224, 30), Zc);
+        report("O shade inside a tall frame, 40 mm from its back and side walls", r);
+        CHECK(r.verdict == Verdict::Pass && r.unexpected_mm2 == 0.0, "O passes (unexpected %.0f mm2)", r.unexpected_mm2);
+        r = compare(sm, cp, cal, base, Z0, with_patch(25, 160, 30), Zc);
+        report("O2 the same patch beside the frame", r);
+        CHECK(r.verdict == Verdict::Fail && r.unexpected_mm2 >= 300.0, "O2 fails (unexpected %.0f mm2)", r.unexpected_mm2);
+        // A shallow tray of the same outline: a larger patch 60 mm in from its 12 mm walls is beyond their reach.
+        std::vector<Box> tray = frame;
+        for (Box& b : tray)
+            b.height = 12;
+        GCodeModel tm = make_model(tray, 12);
+        Checkpoint tc = cp;
+        tc.layer = tm.layer_first_segment.size() - 1; tc.segments_done = tm.segments.size();
+        std::vector<Box> scene = tray;
+        Box p{190, 230, 175, 215, 0.4, {}};
+        std::memcpy(p.col, dark, 3);
+        scene.push_back(p);
+        r = compare(tm, tc, cal, base, Z0, render(truth, 12 + 5, scene), 12 + 5);
+        report("O3 a patch in the middle of a 12 mm tray, beyond the walls' height", r);
+        CHECK(r.verdict == Verdict::Fail && r.unexpected_mm2 >= 300.0, "O3 fails (unexpected %.0f mm2)", r.unexpected_mm2);
+    }
+
     // ---------- 5. calibration from a test print ----------
     std::printf("5. Camera calibration from a test print of dots\n");
     {
