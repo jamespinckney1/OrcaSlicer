@@ -2142,7 +2142,10 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         // plate there, but not the same colour: the bronze plate is warm, the reflection off the filament neutral. The
         // plate's own warmth barely moves between the photos (the camera re-exposes, but a gain keeps the ratio), so
         // a cell whose warmth moved clearly more than the empty plate's did has something on it. Measured on the shop's
-        // Lizard badge (black PETG): empty plate -0.13..0.15, the cells read as holes -0.64..-0.43.
+        // Lizard badge (black PETG): empty plate -0.13..0.15, the cells read as holes -0.64..-0.43. Glossy black TPU
+        // insoles (2026-11-21) moved less, -0.31..-0.16 (median -0.28), while bare plate that barely changed stayed
+        // under 0.213 in 999 of 1000 cells over the saved first layers; 0.22 sits between. A stray plate cell taken
+        // for material cannot hide a torn patch, which is many cells.
         auto warmth = [](const std::vector<float>& img, size_t i) {
             const double m = (img[i * 3] + img[i * 3 + 1] + img[i * 3 + 2]) / 3.0;
             return m >= 12.0 ? (img[i * 3] - img[i * 3 + 2]) / m : 0.0;
@@ -2158,7 +2161,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
         }
         auto colour_moved = [&](size_t i) {
             return (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f >= 30.0f &&
-                   std::abs(warmth(cur, i) - warmth(base, i) - warmth_drift) >= 0.3;
+                   std::abs(warmth(cur, i) - warmth(base, i) - warmth_drift) >= 0.22;
         };
         std::vector<uint8_t> seen(size_t(W) * H, 0), hole_cell(size_t(W) * H, 0);
         for (size_t start = 0; start < seen.size(); ++start) {
