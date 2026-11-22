@@ -102,6 +102,29 @@ PRINTERS = {
         },
         "plate_keys": ["hot_plate_temp", "textured_plate_temp", "eng_plate_temp"],
     },
+    "ender3": {
+        "typ_speed": 45,          # typical wall/infill speed of the default 0.20mm Standard process
+        "first_layer_speed": 20,
+        "ref_printer": "Creality Ender-3 0.4 nozzle",
+        "vendor": "Creality",
+        "tag": "Creality Ender-3",
+        "nozzles": [None],
+        "compatible": lambda noz: [f"Creality Ender-3 {n} nozzle" for n in ("0.2", "0.4", "0.6", "0.8")],
+        "max_nozzle_temp": 250,   # direct-drive kit on the stock PTFE-lined hotend
+        "enclosed": False,
+        "hardened": False,
+        "generic": {
+            "PLA": "Generic PLA @Creality",
+            "PLA_HS": "Generic PLA HF @Creality",
+            "PLA_SILK": "Generic PLA @Creality",
+            "PLA_PLUS": "Generic PLA @Creality",
+            "PETG": "Generic PETG @Creality",
+            "ABS": "Generic ABS @Creality",
+            "ASA": "Generic ASA @Creality",
+            "TPU": "Generic TPU @Creality",
+        },
+        "plate_keys": ["hot_plate_temp", "textured_plate_temp", "eng_plate_temp"],
+    },
     "cr10smart": {
         "typ_speed": 40,          # typical wall/infill speed of the default 0.20mm Standard process
         "first_layer_speed": 15,
