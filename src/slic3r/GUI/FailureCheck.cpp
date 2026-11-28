@@ -2163,6 +2163,58 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             return (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f >= 30.0f &&
                    std::abs(warmth(cur, i) - warmth(base, i) - warmth_drift) >= 0.22;
         };
+        // Matte black filament under the light can match the plate in brightness and texture and move its warmth by
+        // only about 0.1, under the cue above, yet every cell of it moves the same way: dark filament on the bronze
+        // plate always reads cooler (every saved dark first layer: median -0.17..-0.42). Bare plate's shift is noise
+        // around zero except where the light changed over a region, which moves the plate nearby too. So a cell whose
+        // 5 x 5 neighbourhood (10 mm) averages clearly cooler than the plate around it (within 48 mm) has material on
+        // it, as long as the cell itself reads cooler too: bare plate at the edge of a tear would otherwise borrow the
+        // filament's coolness from its neighbours and shrink the tear. Black TPU tyres (2026-11-27): the false holes
+        // sat at -0.13 (median) and 83% of them pass both tests; about 1 bare plate cell in 240 passes them over the
+        // saved first layers.
+        std::vector<float>  warmth_shift(size_t(W) * H, 0.f);
+        std::vector<uint8_t> warmth_known(size_t(W) * H, 0);
+        for (size_t i = 0; i < warmth_shift.size(); ++i)
+            if (valid[i] && (base[i * 3] + base[i * 3 + 1] + base[i * 3 + 2]) / 3.0f >= 30.0f) {
+                warmth_shift[i] = float(warmth(cur, i) - warmth(base, i));
+                warmth_known[i] = 1;
+            }
+        std::vector<int8_t> cooler_memo(size_t(W) * H, -1);
+        auto cooler_than_plate = [&](size_t i) {
+            if (cooler_memo[i] >= 0)
+                return cooler_memo[i] != 0;
+            const int cx = int(i % W), cy = int(i / W);
+            double    sum = 0;
+            int       n   = 0;
+            for (int dy = -2; dy <= 2; ++dy)
+                for (int dx = -2; dx <= 2; ++dx) {
+                    const int xx = cx + dx, yy = cy + dy;
+                    if (xx < 0 || yy < 0 || xx >= W || yy >= H)
+                        continue;
+                    const size_t j = size_t(yy) * W + xx;
+                    if (warmth_known[j]) {
+                        sum += warmth_shift[j];
+                        ++n;
+                    }
+                }
+            bool cooler = false;
+            if (n >= 12) {
+                std::vector<float> plate;
+                for (int dy = -24; dy <= 24; dy += 2)
+                    for (int dx = -24; dx <= 24; dx += 2) {
+                        const int xx = cx + dx, yy = cy + dy;
+                        if (xx < 0 || yy < 0 || xx >= W || yy >= H)
+                            continue;
+                        const size_t j = size_t(yy) * W + xx;
+                        if (background[j] && warmth_known[j])
+                            plate.push_back(warmth_shift[j]);
+                    }
+                const double plate_shift = plate.size() >= 6 ? median(plate) : warmth_drift;
+                cooler = sum / n - plate_shift <= -0.09 && warmth_shift[i] - plate_shift <= -0.06;
+            }
+            cooler_memo[i] = cooler ? 1 : 0;
+            return cooler;
+        };
         std::vector<uint8_t> seen(size_t(W) * H, 0), hole_cell(size_t(W) * H, 0);
         for (size_t start = 0; start < seen.size(); ++start) {
             if (seen[start] || !core.v[start] || !valid[start])
@@ -2219,7 +2271,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 for (size_t k : part_looks) {
                     if (look_light[k] ? part_lum[k] >= 0.f && lum_now(i) >= 0.5f * part_lum[k] :
                                         diff[i] > std::max(res.threshold, texture_k * ref_texture[i]) || lum_now(i) < 0.85f * lum_ref ||
-                                            colour_moved(i))
+                                            colour_moved(i) || cooler_than_plate(i))
                         return false;
                 }
                 return true;

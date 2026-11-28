@@ -97,8 +97,9 @@ struct Box { double x0, x1, y0, y1, height; uint8_t col[3]; };
 
 // Ray-traced scene: plate (0..305) at frame height -Z, boxes standing on it, the parked toolhead.
 // plate_gain dims the plate alone: deep in the chamber the plate gets darker than the parts' lit tops.
+// warm tints the plate like the shop's bronze PEI (red up, blue down by that fraction).
 static Image render(const TruthCam& cam, double Z, const std::vector<Box>& boxes, double gain = 1.0, double noise = 3.0,
-                    double plate_gain = 1.0)
+                    double plate_gain = 1.0, double warm = 0.0)
 {
     Image img; img.w = cam.w; img.h = cam.h; img.rgb.assign(size_t(img.w) * img.h * 3, 0);
     std::vector<Box> all = boxes;
@@ -118,7 +119,7 @@ static Image render(const TruthCam& cam, double Z, const std::vector<Box>& boxes
                         const uint32_t hsh = uint32_t(int(p.x() * 3) * 73856093) ^ uint32_t(int(p.y() * 3) * 19349663);
                         const double sparkle = ((hsh >> 7) % 100) < 4 ? 60 : 0;
                         const double g = 58 + ((hsh >> 3) % 21) - 10 + sparkle;
-                        col[0] = g * plate_gain; col[1] = g * plate_gain; col[2] = (g + 3) * plate_gain;
+                        col[0] = g * plate_gain * (1 + warm); col[1] = g * plate_gain; col[2] = (g + 3) * plate_gain * (1 - warm);
                     } else { col[0] = col[1] = col[2] = 30; }
                 }
             }
@@ -729,6 +730,26 @@ int main(int argc, char** argv)
     } else {
         std::printf("  (snapshots not found)\n");
     }
+    {
+        // A torn patch in black filament on the warm bronze plate. Black reads much cooler than the plate, and bare plate
+        // at the tear's edge has black around it; it must still count as a hole, so a 16 x 14 mm tear is caught.
+        const uint8_t black[3] = {14, 14, 16};
+        const Image warm_base = render(truth, Z0, {}, 1.0, 3.0, 1.0, 0.15);
+        Box whole{120, 160, 120, 160, 0.2, {}};
+        Box l{120, 132, 120, 160, 0.2, {}}, r{148, 160, 120, 160, 0.2, {}}, f{132, 148, 120, 133, 0.2, {}}, b{132, 148, 147, 160, 0.2, {}};
+        for (Box* q : {&whole, &l, &r, &f, &b}) std::memcpy(q->col, black, 3);
+        GCodeModel sm = make_model({whole}, 0.2);
+        for (Segment& sg : sm.segments) sg.w = 1.0f;
+        sm.filament_colours = {"#000000"};
+        Checkpoint fl; fl.kind = CheckpointKind::FirstLayer; fl.layer = 1; fl.segments_done = sm.layer_first_segment[1];
+        auto rw = compare(sm, fl, cal, warm_base, Z0, render(truth, 5.2, {whole}, 1.0, 3.0, 1.0, 0.15), 5.2);
+        report("M5 black first layer, warm plate", rw);
+        CHECK(rw.verdict == Verdict::Pass, "M5 passes (patch %.0f mm2)", rw.first_layer_patch_mm2);
+        rw = compare(sm, fl, cal, warm_base, Z0, render(truth, 5.2, {l, r, f, b}, 1.0, 3.0, 1.0, 0.15), 5.2);
+        report("M6 16 x 14 mm tear in the black, warm plate", rw);
+        CHECK(rw.verdict == Verdict::Fail, "M6 fails (patch %.0f mm2)", rw.first_layer_patch_mm2);
+    }
+
     std::printf("\n%s (%d failures)\n", failures ? "SOME TESTS FAILED" : "ALL TESTS PASSED", failures);
     return failures ? 1 : 0;
 }
