@@ -30,6 +30,7 @@ struct Segment
     float z; // top of the extrusion
     float w; // extrusion width
     int   tool = 0; // filament (T number) that printed it
+    int   object = -1; // EXCLUDE_OBJECT block it was printed in (order of first appearance), -1 outside any
 };
 
 enum class CheckpointKind { Baseline, Early, FirstLayer, EarlyLayers, Progress };
@@ -220,6 +221,12 @@ struct CheckResult
     // previous photo showed, the largest patch that now shows bare plate, as a share of all of it (see compare()).
     double                   gone_share = 0;
     int                      gone_blocks = 0; // that patch, in 8 x 8 pixel blocks of the previous photo
+    // Parts that stopped growing since the previous checkpoint (filament not feeding): their top looks as it did in the
+    // previous photo, only moved down with the bed (see compare()). stall_parts counts the parts that could be judged, and
+    // stall_ratio is the lowest of their match ratios (how much better "nothing new" explains the photo; 0.25 or less is a stall).
+    int                      stalled_parts = 0;
+    int                      stall_parts   = 0;
+    double                   stall_ratio   = 0;
     // Largest solid patch of the frame around the plate that differs between the photos (share of it). From
     // kSceneChange (4%) on the reference no longer shows the scene: a hand or an object was in view in one of
     // them, and the light it blocked or bounced changes the plate as well. The verdict is then unsure, and

@@ -210,6 +210,8 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
     std::vector<Checkpoint> written;
     std::vector<std::pair<size_t, size_t>> object_blocks;
     size_t object_start = std::string::npos;
+    std::map<std::string, int> object_ids; // EXCLUDE_OBJECT name -> Segment::object
+    int    object = -1;                    // the block being printed
     size_t travel_start = std::string::npos; // first line of the current run of moves that do not extrude
     bool   baseline_seen = false;
     int    tool          = 0; // the active T number
@@ -231,7 +233,7 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
         // reference photo after it (jobs uploaded before the photo moved ahead of the purge line).
         if (out.layer_first_segment.empty() && start_checkpoint && !baseline_seen)
             return;
-        out.segments.push_back({float(ax), float(ay), float(bx), float(by), float(sz), float(width), tool});
+        out.segments.push_back({float(ax), float(ay), float(bx), float(by), float(sz), float(width), tool, object});
         out.segment_line.push_back(line_no);
         if (!out.layer_z.empty() && out.layer_z.back() < 0)
             out.layer_z.back() = sz;
@@ -419,10 +421,17 @@ bool parse_gcode(const std::string& path, GCodeModel& out, std::string& error)
             if (mcode == 82) abs_e = true;
             else if (mcode == 83) abs_e = false;
         } else if (starts_with(cmd, "EXCLUDE_OBJECT_START")) {
-            object_start = line_no;
-        } else if (starts_with(cmd, "EXCLUDE_OBJECT_END") && object_start != std::string::npos) {
-            object_blocks.emplace_back(object_start, line_no);
+            object_start      = line_no;
+            const size_t name = cmd.find("NAME=");
+            if (name != std::string::npos) {
+                const std::string n = cmd.substr(name + 5, cmd.find_first_of(" \t", name + 5) - (name + 5));
+                object = object_ids.emplace(n, int(object_ids.size())).first->second;
+            }
+        } else if (starts_with(cmd, "EXCLUDE_OBJECT_END")) {
+            if (object_start != std::string::npos)
+                object_blocks.emplace_back(object_start, line_no);
             object_start = std::string::npos;
+            object       = -1;
         }
         if (!travel && cmd.find_first_not_of(" \t") != std::string::npos)
             travel_start = std::string::npos;
@@ -965,6 +974,14 @@ constexpr double kSceneChange = 0.04;
 // A part is gone when the material the previous checkpoint's photo showed is back to the plate's brightness in a patch
 // of at least this many 8 x 8 pixel blocks (of a 640 x 480 photo) and this share of it. On the shop's saved jobs good
 // prints reached 19 blocks (6%) and 18% (7 blocks); a tall panel knocked over 75 blocks (25%).
+// A part that stopped growing (see compare()): judged once it should have grown kStallGrowthMm since the previous
+// checkpoint, on its top kStallRimMm as seen against what is behind it, when at least kStallRimPx pixels of that rim show
+// and the two explanations differ by kStallPower on average.
+constexpr double kStallGrowthMm = 10.0;
+constexpr double kStallRimMm    = 8.0;
+constexpr int    kStallRimPx    = 40;
+constexpr double kStallPower    = 10.0;
+constexpr double kStallRatio    = 0.25;
 constexpr int    kGoneBlocks = 32;
 constexpr double kGoneShare  = 0.10;
 
@@ -2494,6 +2511,163 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
             char buf[200];
             std::snprintf(buf, sizeof(buf), "%.0f%% of what the previous checkpoint's photo showed is gone (a part may have fallen over or come off)",
                           res.gone_share * 100.0);
+            res.reasons.push_back(buf);
+            fail = true;
+        }
+    }
+    // Parts that stopped growing: the filament stopped feeding (a tangled or empty spool, a jam) while the nozzle carries on
+    // printing in the air. Comparing with the empty plate cannot show it on a tall part: the line of sight to where the new
+    // layers should be runs on into the part that is there, so it reads as material, and black filament deep in the chamber
+    // looks like the plate behind it anyway. The previous checkpoint's photo can. The camera is fixed to the frame and the
+    // bed drops between the photos, so a growing part keeps its top at the same place in the picture (the nozzle's height),
+    // while a part that stopped is the same picture as before moved down with the bed. Where only a part's top few
+    // millimetres can be seen (its rim against what is behind it) the two explanations differ; when the photo matches "moved
+    // down with the bed" far better than "top still there", the part did not grow. Glints on glossy plastic and the light
+    // change a little as the bed drops, so each explanation is scored on smoothed brightness, and a part is only judged
+    // when the two differ clearly (contrast between its rim and what lies behind it) and it should have grown by more
+    // than the rim's height. On the saved jobs healthy parts read 0.49 or more, and the previous photo moved by the bed's
+    // drop (an emulated stall) 0.00 to 0.19; the threshold is 0.25.
+    if (!first_layer && !previous.empty() && previous.w == current.w && previous.h == current.h && previous_z > 0 &&
+        current_z > previous_z) {
+        const Checkpoint* prev_cp = model.checkpoint(previous_index);
+        const size_t      prev_done = prev_cp != nullptr ? std::min(prev_cp->segments_done, done) : 0;
+        const double      latest_z  = model.layer_first_segment.empty() ? 0.0 : model.layer_z[std::min(recent_layer, model.layer_z.size() - 1)];
+        bool labelled = false;
+        int  n_obj    = 0;
+        for (size_t i = 0; i < done; ++i) {
+            labelled = labelled || model.segments[i].object >= 0;
+            n_obj    = std::max(n_obj, model.segments[i].object + 1);
+        }
+        n_obj = std::max(n_obj, 1);
+        auto obj_of = [&](const Segment& s) { return labelled ? s.object : 0; };
+        std::vector<double> top_now(n_obj, -1.0), top_prev(n_obj, -1.0);
+        for (size_t i = prev_cp != nullptr ? 0 : done; i < done; ++i) {
+            const int o = obj_of(model.segments[i]);
+            if (o < 0)
+                continue;
+            top_now[o] = std::max(top_now[o], double(model.segments[i].z));
+            if (i < prev_done)
+                top_prev[o] = std::max(top_prev[o], double(model.segments[i].z));
+        }
+        std::vector<uint8_t> judged(n_obj, 0);
+        bool                 any = false;
+        for (int o = 0; o < n_obj; ++o) {
+            // Still printing at this checkpoint, and meant to have grown well past the rim since the previous one.
+            judged[o] = top_prev[o] > 0 && top_now[o] >= latest_z - 0.3 && top_now[o] - top_prev[o] >= kStallGrowthMm;
+            any       = any || judged[o];
+        }
+        if (any) {
+            const int    W2 = current.w, H2 = current.h;
+            // Which part's top rim, and which part's lower material, each pixel shows (-1 none, -2 more than one part).
+            std::vector<int> rim_of(size_t(W2) * H2, -1), low_of(size_t(W2) * H2, -1);
+            std::vector<double> cx(n_obj, 0), cy(n_obj, 0), cn(n_obj, 0);
+            auto mark = [](std::vector<int>& m, size_t i, int o) { m[i] = m[i] == -1 || m[i] == o ? o : -2; };
+            for (size_t i = 0; i < done; ++i) {
+                const Segment& sg = model.segments[i];
+                const int      o  = obj_of(sg);
+                if (o < 0 || sg.z < latest_z - 60.0)
+                    continue;
+                const bool rim = judged[o] && sg.z > top_now[o] - kStallRimMm;
+                // The part's alignment (calibration error), as for the gone check above.
+                double ax = 0, ay = 0, bd = 1e18;
+                for (const auto& c : res.alignment.anchors)
+                    if (std::hypot(c.x - sg.x0, c.y - sg.y0) < bd) {
+                        bd = std::hypot(c.x - sg.x0, c.y - sg.y0);
+                        ax = c.dx;
+                        ay = c.dy;
+                    }
+                const double len = std::hypot(sg.x1 - sg.x0, sg.y1 - sg.y0);
+                const int    n   = std::max(1, int(len / 0.7));
+                for (int k = 0; k <= n; ++k) {
+                    const double x = sg.x0 + (sg.x1 - sg.x0) * k / n + ax, y = sg.y0 + (sg.y1 - sg.y0) * k / n + ay;
+                    double       u, v;
+                    if (!camera.project(x, y, sg.z - current_z, u, v))
+                        continue;
+                    const int pu = int(u), pv = int(v);
+                    if (pu < 1 || pv < 1 || pu >= W2 - 1 || pv >= H2 - 1)
+                        continue;
+                    if (rim) {
+                        mark(rim_of, size_t(pv) * W2 + pu, o);
+                        cx[o] += x; cy[o] += y; cn[o] += 1;
+                    } else {
+                        for (int dy = -1; dy <= 1; ++dy)
+                            for (int dx = -1; dx <= 1; ++dx)
+                                mark(low_of, size_t(pv + dy) * W2 + pu + dx, o);
+                    }
+                }
+            }
+            // Smoothed brightness (5 x 5) of both photos.
+            auto smooth = [&](const Image& img) {
+                std::vector<float> l(size_t(W2) * H2), o(size_t(W2) * H2, 0.f);
+                for (size_t i = 0; i < l.size(); ++i)
+                    l[i] = (img.rgb[i * 3] + img.rgb[i * 3 + 1] + img.rgb[i * 3 + 2]) / 3.f;
+                for (int y = 2; y < H2 - 2; ++y)
+                    for (int x = 2; x < W2 - 2; ++x) {
+                        float a = 0;
+                        for (int dy = -2; dy <= 2; ++dy)
+                            for (int dx = -2; dx <= 2; ++dx)
+                                a += l[size_t(y + dy) * W2 + x + dx];
+                        o[size_t(y) * W2 + x] = a / 25.f;
+                    }
+                return o;
+            };
+            const std::vector<float> lc = smooth(current), lp = smooth(previous);
+            for (int o = 0; o < n_obj; ++o) {
+                if (!judged[o] || cn[o] < 1)
+                    continue;
+                // The rim: pixels only this part's top shows, two pixels in from its edge (calibration error and blur).
+                std::vector<uint8_t> m(size_t(W2) * H2, 0);
+                for (size_t i = 0; i < m.size(); ++i)
+                    m[i] = rim_of[i] == o && low_of[i] == -1;
+                for (int pass = 0; pass < 2; ++pass) {
+                    std::vector<uint8_t> e(m.size(), 0);
+                    for (int y = 1; y < H2 - 1; ++y)
+                        for (int x = 1; x < W2 - 1; ++x) {
+                            bool all = true;
+                            for (int dy = -1; dy <= 1 && all; ++dy)
+                                for (int dx = -1; dx <= 1 && all; ++dx)
+                                    all = m[size_t(y + dy) * W2 + x + dx] != 0;
+                            e[size_t(y) * W2 + x] = all;
+                        }
+                    m.swap(e);
+                }
+                // Where the bed's drop moves the part's previous top in the picture.
+                double u0, v0, u1, v1;
+                if (!camera.project(cx[o] / cn[o], cy[o] / cn[o], top_prev[o] - previous_z, u0, v0) ||
+                    !camera.project(cx[o] / cn[o], cy[o] / cn[o], top_prev[o] - current_z, u1, v1))
+                    continue;
+                const int du = int(std::lround(u1 - u0)), dv = int(std::lround(v1 - v0));
+                double    moved = 0, kept = 0, power = 0;
+                int       n = 0;
+                for (int y = 3; y < H2 - 3; ++y)
+                    for (int x = 3; x < W2 - 3; ++x) {
+                        const size_t i = size_t(y) * W2 + x;
+                        const int    xs = x - du, ys = y - dv;
+                        // The parked toolhead is in the same place in both photos; its reflection in the plate is left in, as
+                        // the rim lies on the part and what stands behind it, not on open plate.
+                        if (!m[i] || xs < 3 || ys < 3 || xs >= W2 - 3 || ys >= H2 - 3 || inside_convex(head, x, y))
+                            continue;
+                        const size_t j = size_t(ys) * W2 + xs;
+                        moved += std::abs(lc[i] - lp[j]);
+                        kept += std::abs(lc[i] - lp[i]);
+                        power += std::abs(lp[i] - lp[j]);
+                        ++n;
+                    }
+                if (n < kStallRimPx || power < kStallPower * n)
+                    continue;
+                const double ratio = moved / std::max(1e-6, std::min(power, kept));
+                res.stall_ratio    = res.stall_parts == 0 ? ratio : std::min(res.stall_ratio, ratio);
+                ++res.stall_parts;
+                if (ratio <= kStallRatio)
+                    ++res.stalled_parts;
+            }
+        }
+        if (res.stalled_parts > 0) {
+            char buf[240];
+            std::snprintf(buf, sizeof(buf),
+                          "%d part%s stopped growing since the previous checkpoint: the top looks as it did then, only lower with "
+                          "the bed (the filament may not be feeding: a tangle, an empty spool or a jam; or the part came loose)",
+                          res.stalled_parts, res.stalled_parts == 1 ? " has" : "s have");
             res.reasons.push_back(buf);
             fail = true;
         }

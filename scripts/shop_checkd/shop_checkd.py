@@ -545,6 +545,8 @@ class Service:
              "reference_mismatch": bool(res.get("reference_mismatch")),
              "previous": os.path.relpath(previous, self.jobs_dir) if previous else "", "previous_z": previous_z,
              "previous_checkpoint": previous_index, "gone_share": res.get("gone_share", 0.0),
+             "stalled_parts": res.get("stalled_parts", 0), "stall_parts": res.get("stall_parts", 0),
+             "stall_ratio": res.get("stall_ratio", 0.0),
              "bare": os.path.relpath(bare, self.jobs_dir) if bare else "", "bare_z": bare_z,
              "bare_mm2": res.get("bare_mm2", 0.0), "recent": os.path.relpath(recent, self.jobs_dir) if recent else "",
              "recent_z": recent_z, "recent_mm2": res.get("recent_mm2", 0.0), "clean": bool(res.get("clean"))}, indent=2))

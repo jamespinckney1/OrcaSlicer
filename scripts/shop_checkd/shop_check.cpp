@@ -8,10 +8,10 @@
 //                      [--base-checkpoint <n>]
 //       {"verdict": "pass"|"fail"|"unsure", "unexpected_mm2", "missing_fraction", "reasons": [...],
 //        "first_layer": bool, "alignment": [[x, y, dx, dy, s]...], "scene_change", "reference_mismatch": bool,
-//        "bare_mm2", "recent_mm2", "clean": bool}
+//        "bare_mm2", "recent_mm2", "clean": bool, "stalled_parts", "stall_parts", "stall_ratio"}
 //                      [--previous <prev.jpg> <prev_z> <n>] [--bare <empty.jpg> <z>] [--recent <clean.jpg> <z>]
 //       --base-checkpoint: base.jpg is checkpoint n's photo (the job's reference was replaced), not the empty plate.
-//       --previous: an earlier checkpoint n's photo; material it showed must still be there.
+//       --previous: an earlier checkpoint n's photo; material it showed must still be there, and parts must have grown.
 //       --bare: an earlier job's empty-plate photo and its Z; unexpected material that looks like it there is bare plate.
 //       --recent: this job's latest clean checkpoint photo ("clean" in its result) and its Z; likewise.
 //       or {"review_reason": "..."} when the photos cannot be compared.
@@ -178,6 +178,9 @@ int main(int argc, char** argv)
                              {"missing_fraction", res.missing_fraction},
                              {"gone_share", res.gone_share},
                              {"gone_blocks", res.gone_blocks},
+                             {"stalled_parts", res.stalled_parts},
+                             {"stall_parts", res.stall_parts},
+                             {"stall_ratio", res.stall_ratio},
                              {"bare_mm2", res.bare_mm2},
                              {"recent_mm2", res.recent_mm2},
                              {"clean", res.clean},
