@@ -345,6 +345,26 @@ purge lines count as expected material.
     small part (7 blocks); a tall panel knocked over between 30% and 40% gave 75 blocks (25%). A part too
     small to cover 32 blocks is not caught this way. `cpN.json` records the photo compared with
     (`previous`, `previous_z`, `previous_checkpoint`) and `gone_share`.
+  - Stopped growing since the previous checkpoint (any filament): when the filament stops feeding (a
+    tangled or empty spool, a jam) the nozzle prints in the air, and against the empty plate the part
+    still reads as material: the line of sight to where the new layers belong runs on into the part, and
+    black filament deep in the chamber looks like the plate behind it anyway. The camera is fixed to the
+    frame, so a growing part keeps its top at the nozzle's height in the picture, while a part that
+    stopped is the previous picture moved down with the bed. Parts come from the G-code's
+    `EXCLUDE_OBJECT` blocks (the whole print is one part without them). A part is judged when it is
+    still printing and should have grown at least 10 mm since the previous checkpoint, on its rim: pixels
+    that only its top 8 mm shows (no lower material of any part there), two pixels in from the edge, at
+    least 40 of them. Both photos are smoothed (5 x 5) and the current one compared with the previous
+    one moved by the bed's drop ("nothing new") and unmoved ("top still there"). The part has stopped
+    when "nothing new" explains the photo at least four times better (ratio 0.25 or less) than both "top
+    still there" and the difference between the two explanations (which must average 10 or more, so a
+    black rim against a black chamber is not judged). On the saved jobs healthy parts read 0.49 or more.
+    Feeding the previous photo, moved by the bed's drop, in as the current one (an emulated stall) on
+    three tall jobs (black TPU tires, a TPU cushion) judged 24 of 30 checkpoints and caught 23 (0.00 to
+    0.19; the miss read 0.36). A part that stops less than about the rim's height short of the latest
+    layer is not caught (calibration and blur are a few millimetres), so a stall is usually caught at the
+    first checkpoint a full interval after it.
+    `cpN.json` records `stall_parts` (judged), `stalled_parts` and `stall_ratio` (the lowest).
   - First layer, part by part (filament the camera can see): a peeled or folded first layer is still
     mostly "there", so plate-wide coverage misses it. Each part's solid first-layer cells (the G-code
     fills at least 60% of the cell; sparse support base and outlines are left out) are compared with the
@@ -432,7 +452,7 @@ purge lines count as expected material.
 - **Tests.** `scripts/shop_tests/failure_check_test.cpp` (build line at the top) checks the G-code
   planner on a real job, the calibration on a simulated wide-angle camera, and the comparison on
   rendered scenes (good first layer, missing first layer, support tower, spaghetti, a part knocked
-  loose, an exposure change) plus two real snapshots for camera noise.
+  loose, an exposure change, a tall part that stopped growing) plus two real snapshots for camera noise.
 - **Limits.** Moonraker printers whose bed moves in Z (the Plus 4); uploads through the classic
   Print dialog, not `.gcode.3mf`. The bed strip under the park position (back, around X 95) is not
   checked. Material the same colour as the plate cannot be seen.

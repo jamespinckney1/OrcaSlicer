@@ -750,6 +750,36 @@ int main(int argc, char** argv)
         CHECK(rw.verdict == Verdict::Fail, "M6 fails (patch %.0f mm2)", rw.first_layer_patch_mm2);
     }
 
+    {
+        // A tall part that stopped growing (the filament stopped feeding) and printed in the air for a whole checkpoint
+        // interval: its top is where the previous photo showed it, only lower with the bed. The same part grown as planned
+        // keeps its top at the nozzle's height in the picture.
+        Box part{170, 210, 80, 120, 52, {}};
+        std::memcpy(part.col, white, 3);
+        GCodeModel sm = make_model({part}, 52);
+        sm.filament_colours = {"#F5F5F0"};
+        Checkpoint prev; prev.index = 1; prev.kind = CheckpointKind::Progress; prev.percent = 70;
+        prev.layer = 200; prev.segments_done = sm.layer_first_segment[prev.layer]; // printed up to 40 mm
+        Checkpoint cp; cp.index = 2; cp.kind = CheckpointKind::Progress; cp.percent = 90;
+        cp.layer = sm.layer_first_segment.size() - 1; cp.segments_done = sm.segments.size();
+        sm.checkpoints = {prev, cp};
+        const double Zp = 40 + 5, Zc = 52 + 5;
+        Box at40 = part; at40.height = 40;
+        const Image before = render(truth, Zp, {at40});
+        auto r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {part}), Zc, Alignment(), 0, before, Zp, prev.index);
+        report("P tall part grew 12 mm since the previous checkpoint", r);
+        CHECK(r.verdict == Verdict::Pass && r.stall_parts == 1 && r.stalled_parts == 0, "P passes (judged %d, ratio %.2f)", r.stall_parts,
+              r.stall_ratio);
+        r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {at40}), Zc, Alignment(), 0, before, Zp, prev.index);
+        report("P2 the same part stopped at 40 mm", r);
+        CHECK(r.verdict == Verdict::Fail && r.stalled_parts == 1, "P2 fails as stopped (ratio %.2f)", r.stall_ratio);
+        // Stopped only 4 mm short: within the rim, so not judged a stall (calibration and blur are a few millimetres).
+        Box at48 = part; at48.height = 48;
+        r = compare(sm, cp, cal, base, Z0, render(truth, Zc, {at48}), Zc, Alignment(), 0, before, Zp, prev.index);
+        report("P3 the same part stopped 4 mm short", r);
+        CHECK(r.stalled_parts == 0, "P3 is not called a stall (ratio %.2f)", r.stall_ratio);
+    }
+
     std::printf("\n%s (%d failures)\n", failures ? "SOME TESTS FAILED" : "ALL TESTS PASSED", failures);
     return failures ? 1 : 0;
 }
