@@ -1,6 +1,6 @@
 {
 	"name": "Qidi",
-	"version": "02.04.90.32",
+	"version": "02.04.90.33",
 	"force_update": "0",
 	"description": "Qidi configurations",
 	"machine_model_list": [
@@ -7117,6 +7117,10 @@
 			"sub_path": "filament/SUNLU/SUNLU High Speed ABS @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE ABS @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper ABS @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper ABS @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -7139,6 +7143,10 @@
 		{
 			"name": "SUNLU High Speed ABS @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU High Speed ABS @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ABS @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Hyper ABS @Qidi X-Plus 4 0.6 nozzle",
@@ -7165,6 +7173,10 @@
 			"sub_path": "filament/SUNLU/SUNLU High Speed ABS @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE ABS @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper ABS @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper ABS @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7187,6 +7199,10 @@
 		{
 			"name": "SUNLU High Speed ABS @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU High Speed ABS @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ABS @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "SUNLU ABS-GF @Qidi X-Plus 4 0.4 nozzle",
@@ -7225,6 +7241,18 @@
 			"sub_path": "filament/SUNLU/SUNLU ASA @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE ASA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA CF @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA CF @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA-GF @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA-GF @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality HP-ASA @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality HP-ASA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -7243,6 +7271,18 @@
 		{
 			"name": "SUNLU ASA @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU ASA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA CF @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA CF @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA-GF @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA-GF @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality HP-ASA @Qidi X-Plus 4 0.6 nozzle",
@@ -7269,6 +7309,18 @@
 			"sub_path": "filament/SUNLU/SUNLU ASA @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE ASA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA CF @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA CF @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA-GF @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA-GF @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality HP-ASA @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality HP-ASA @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7291,6 +7343,18 @@
 		{
 			"name": "SUNLU ASA @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU ASA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA CF @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA CF @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE ASA-GF @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA-GF @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "OVERTURE Easy Nylon @Qidi X-Plus 4 0.4 nozzle",
@@ -7377,6 +7441,18 @@
 			"sub_path": "filament/SUNLU/SUNLU PA6-CF @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality PPA-CF (Hyper PPA-CF) @Qidi X-Plus 4 0.6 nozzle",
 			"sub_path": "filament/Creality/Creality PPA-CF (Hyper PPA-CF) @Qidi X-Plus 4 0.6 nozzle.json"
 		},
@@ -7413,6 +7489,18 @@
 			"sub_path": "filament/SUNLU/SUNLU PA6-CF @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality PPA-CF (Hyper PPA-CF) @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality PPA-CF (Hyper PPA-CF) @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7447,6 +7535,18 @@
 		{
 			"name": "SUNLU PA6-CF @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PA6-CF @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA12 Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PA6 Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PAHT Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "Fiberon PA6-GF25 @Qidi X-Plus 4 0.4 nozzle",
@@ -7577,6 +7677,10 @@
 			"sub_path": "filament/SUNLU/SUNLU PC-ABS @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PC @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PC @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -7591,6 +7695,10 @@
 		{
 			"name": "SUNLU PC-ABS @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PC-ABS @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Hyper PC @Qidi X-Plus 4 0.6 nozzle",
@@ -7609,6 +7717,10 @@
 			"sub_path": "filament/SUNLU/SUNLU PC-ABS @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PC @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PC @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7623,6 +7735,10 @@
 		{
 			"name": "SUNLU PC-ABS @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PC-ABS @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PC Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "Creality CR-PETG @Qidi X-Plus 4 0.2 nozzle",
@@ -7693,6 +7809,34 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PETG @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality CR-PETG @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality CR-PETG @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -7755,6 +7899,34 @@
 		{
 			"name": "YOOPAI PETG Transparent @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality CR-PETG @Qidi X-Plus 4 0.6 nozzle",
@@ -7821,6 +7993,34 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PETG @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality CR-PETG @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality CR-PETG @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7885,6 +8085,34 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PETG @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glass Fiber @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PETG-CF @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PETG-CF @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -7895,6 +8123,14 @@
 		{
 			"name": "SUNLU PETG-CF @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PETG-CF @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Hyper PETG-CF @Qidi X-Plus 4 0.6 nozzle",
@@ -7909,6 +8145,14 @@
 			"sub_path": "filament/SUNLU/SUNLU PETG-CF @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PETG-CF @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PETG-CF @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -7919,6 +8163,14 @@
 		{
 			"name": "SUNLU PETG-CF @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PETG-CF @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Colorful Carbon Fiber @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "Creality CR-PLA @Qidi X-Plus 4 0.2 nozzle",
@@ -8109,6 +8361,66 @@
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality CR-PLA @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality CR-PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -8211,6 +8523,42 @@
 		{
 			"name": "SUNLU PLA Wood @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PLA Wood @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality CR-PLA @Qidi X-Plus 4 0.6 nozzle",
@@ -8383,6 +8731,62 @@
 		{
 			"name": "YOOPAI Silk Tri-Color PLA @Qidi X-Plus 4 0.6 nozzle",
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
 			"name": "Creality CR-PLA @Qidi X-Plus 4 0.8 nozzle",
@@ -8561,6 +8965,62 @@
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
+			"name": "iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
 			"name": "Creality CR-Silk @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality CR-Silk @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -8629,6 +9089,26 @@
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
+			"name": "iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality Ender-PLA+ @Qidi X-Plus 4 0.2 nozzle",
 			"sub_path": "filament/Creality/Creality Ender-PLA+ @Qidi X-Plus 4 0.2 nozzle.json"
 		},
@@ -8659,6 +9139,18 @@
 		{
 			"name": "YOOPAI PLA+ Matte @Qidi X-Plus 4 0.2 nozzle",
 			"sub_path": "filament/YOOPAI/YOOPAI PLA+ Matte @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Matte PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
 			"name": "Creality Ender-PLA+ @Qidi X-Plus 4 0.4 nozzle",
@@ -8693,6 +9185,18 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PLA+ Matte @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
+			"name": "iSANMATE Matte PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality Ender-PLA+ @Qidi X-Plus 4 0.6 nozzle",
 			"sub_path": "filament/Creality/Creality Ender-PLA+ @Qidi X-Plus 4 0.6 nozzle.json"
 		},
@@ -8723,6 +9227,18 @@
 		{
 			"name": "YOOPAI PLA+ Matte @Qidi X-Plus 4 0.6 nozzle",
 			"sub_path": "filament/YOOPAI/YOOPAI PLA+ Matte @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Matte PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
 			"name": "Creality Ender-PLA+ @Qidi X-Plus 4 0.8 nozzle",
@@ -8757,12 +9273,28 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PLA+ Matte @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
+			"name": "iSANMATE Matte PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PLA-CF @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PLA-CF @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "SUNLU PLA-CF @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PLA-CF @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Hyper PLA-CF @Qidi X-Plus 4 0.6 nozzle",
@@ -8773,12 +9305,20 @@
 			"sub_path": "filament/SUNLU/SUNLU PLA-CF @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality Hyper PLA-CF @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality Hyper PLA-CF @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "SUNLU PLA-CF @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PLA-CF @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE Colorful Carbon Fiber PLA @Qidi X-Plus 4 0.8 nozzle.json"
 		},
 		{
 			"name": "Creality CR-TPU @Qidi X-Plus 4 0.4 nozzle",
@@ -8823,6 +9363,14 @@
 		{
 			"name": "Siraya Tech Flex TPU Air @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Siraya Tech/Siraya Tech Flex TPU Air @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE TPU 85A @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 85A @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE TPU 95A @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 95A @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Ender Fast PLA @Qidi X-Plus 4 0.2 nozzle",
@@ -8877,6 +9425,10 @@
 			"sub_path": "filament/SUNLU/SUNLU PLA Meta @Qidi X-Plus 4 0.2 nozzle.json"
 		},
 		{
+			"name": "iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.2 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.2 nozzle.json"
+		},
+		{
 			"name": "Creality Ender Fast PLA @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/Creality/Creality Ender Fast PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
@@ -8927,6 +9479,10 @@
 		{
 			"name": "SUNLU PLA Meta @Qidi X-Plus 4 0.4 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PLA Meta @Qidi X-Plus 4 0.4 nozzle.json"
+		},
+		{
+			"name": "iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.4 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Ender Fast PLA @Qidi X-Plus 4 0.6 nozzle",
@@ -8981,6 +9537,10 @@
 			"sub_path": "filament/SUNLU/SUNLU PLA Meta @Qidi X-Plus 4 0.6 nozzle.json"
 		},
 		{
+			"name": "iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.6 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.6 nozzle.json"
+		},
+		{
 			"name": "Creality Ender Fast PLA @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/Creality/Creality Ender Fast PLA @Qidi X-Plus 4 0.8 nozzle.json"
 		},
@@ -9031,6 +9591,10 @@
 		{
 			"name": "SUNLU PLA Meta @Qidi X-Plus 4 0.8 nozzle",
 			"sub_path": "filament/SUNLU/SUNLU PLA Meta @Qidi X-Plus 4 0.8 nozzle.json"
+		},
+		{
+			"name": "iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.8 nozzle",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Qidi X-Plus 4 0.8 nozzle.json"
 		}
 	],
 	"machine_list": [

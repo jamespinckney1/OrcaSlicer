@@ -1,6 +1,6 @@
 {
 	"name": "Creality",
-	"version": "02.03.90.95",
+	"version": "02.03.90.96",
 	"force_update": "0",
 	"description": "Creality configurations",
 	"machine_model_list": [
@@ -4897,6 +4897,30 @@
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Creality CR-10 Smart.json"
 		},
 		{
+			"name": "iSANMATE PETG @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Creality CR-10 Smart.json"
+		},
+		{
 			"name": "Creality Hyper ABS @Creality CR-10 Smart",
 			"sub_path": "filament/Creality/Creality Hyper ABS @Creality CR-10 Smart.json"
 		},
@@ -4927,6 +4951,10 @@
 		{
 			"name": "SUNLU ABS-FR @Creality CR-10 Smart",
 			"sub_path": "filament/SUNLU/SUNLU ABS-FR @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE ABS @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Creality CR-10 Smart.json"
 		},
 		{
 			"name": "Creality Hyper ABS @Creality Ender-3",
@@ -5013,6 +5041,14 @@
 			"sub_path": "filament/SUNLU/SUNLU High Speed ABS @Creality Ender-3 Pro.json"
 		},
 		{
+			"name": "iSANMATE ABS @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE ABS @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE ABS @Creality Ender-3 Pro.json"
+		},
+		{
 			"name": "Creality HP-ASA @Creality CR-10 Smart",
 			"sub_path": "filament/Creality/Creality HP-ASA @Creality CR-10 Smart.json"
 		},
@@ -5087,6 +5123,18 @@
 		{
 			"name": "SUNLU ASA @Creality Ender-3 Pro",
 			"sub_path": "filament/SUNLU/SUNLU ASA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE ASA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE ASA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE ASA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE ASA @Creality Ender-3 Pro.json"
 		},
 		{
 			"name": "Generic PA-CF @Creality Ender-3V3-all",
@@ -5279,6 +5327,54 @@
 		{
 			"name": "YOOPAI PETG Transparent @Creality Ender-3 Pro",
 			"sub_path": "filament/YOOPAI/YOOPAI PETG Transparent @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PETG @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PETG @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PETG Glow in the Dark @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Glow in the Dark @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PETG HF @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG HF @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PETG Marble @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Marble @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PETG Matte @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PETG Matte @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Upgrade Matte PETG @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Upgrade Matte PETG @Creality Ender-3 Pro.json"
 		},
 		{
 			"name": "Creality CR-PLA @Creality CR-10 Smart",
@@ -5555,6 +5651,78 @@
 		{
 			"name": "YOOPAI Silk Tri-Color PLA @Creality CR-10 Smart",
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE High Speed Matte PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Matte PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Creality CR-10 Smart.json"
 		},
 		{
 			"name": "Creality CR-PLA @Creality Ender-3",
@@ -6005,6 +6173,142 @@
 			"sub_path": "filament/YOOPAI/YOOPAI Silk Tri-Color PLA @Creality Ender-3 Pro.json"
 		},
 		{
+			"name": "iSANMATE Matte PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Matte PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Matte Tri-Color PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Matte Tri-Color PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Basic @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Basic @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Clear Glitter @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Clear Glitter @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Glow in the Dark @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Glow in the Dark @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Marble @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Marble @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Pure @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Pure @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA Temp Color Change @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA Temp Color Change @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA UV Color Change @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA UV Color Change @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE PLA+ Rainbow @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE PLA+ Rainbow @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Rainbow PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Rainbow PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Rapid PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Rapid PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Silk Dual Color PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk Dual Color PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Silk PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Silk PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Transparent PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Transparent PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE Wood PLA+ @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE Wood PLA+ @Creality Ender-3 Pro.json"
+		},
+		{
 			"name": "Creality Ender Fast PLA @Creality Ender-3",
 			"sub_path": "filament/Creality/Creality Ender Fast PLA @Creality Ender-3.json"
 		},
@@ -6123,6 +6427,14 @@
 		{
 			"name": "SUNLU PLA Meta @Creality Ender-3 Pro",
 			"sub_path": "filament/SUNLU/SUNLU PLA Meta @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE High Speed Matte PLA @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE High Speed Matte PLA @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE High Speed Matte PLA @Creality Ender-3 Pro.json"
 		},
 		{
 			"name": "Generic PLA-CF @Creality Hi-all",
@@ -6295,6 +6607,30 @@
 		{
 			"name": "Siraya Tech Flex TPU Air @Creality Ender-3 Pro",
 			"sub_path": "filament/Siraya Tech/Siraya Tech Flex TPU Air @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE TPU 85A @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 85A @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE TPU 85A @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 85A @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE TPU 85A @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 85A @Creality Ender-3 Pro.json"
+		},
+		{
+			"name": "iSANMATE TPU 95A @Creality CR-10 Smart",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 95A @Creality CR-10 Smart.json"
+		},
+		{
+			"name": "iSANMATE TPU 95A @Creality Ender-3",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 95A @Creality Ender-3.json"
+		},
+		{
+			"name": "iSANMATE TPU 95A @Creality Ender-3 Pro",
+			"sub_path": "filament/iSANMATE/iSANMATE TPU 95A @Creality Ender-3 Pro.json"
 		},
 		{
 			"name": "Generic ASA-CF @Creality Hi-all",
