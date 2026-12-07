@@ -1034,6 +1034,21 @@ wxDataViewItem ObjectDataViewModel::Delete(const wxDataViewItem &item)
         // node can be deleted by the Delete, let's check its type while we safely can
         bool is_instance_root = (node->m_type & itInstanceRoot);
 
+        // The delete of a root's last row removes the root too, so a root left with no row to delete
+        // has to remove itself: an object's delete above asks for its rows until none is left, and
+        // would loop forever. A layers root can be empty when its height ranges have no "extruder"
+        // option (Bambu Studio 3mf), because ObjectList::add_layer_item skips those ranges.
+        if (int(node->GetChildCount()) <= (is_instance_root ? 1 : 0)) {
+            node_parent->GetChildren().Remove(node);
+            delete node; // frees the rows still under it
+#ifndef __WXGTK__
+            if (node_parent->GetChildCount() == 0)
+                node_parent->m_container = false;
+#endif //__WXGTK__
+            ItemDeleted(parent, item);
+            return parent;
+        }
+
         for (int i = int(node->GetChildCount() - 1); i >= (is_instance_root ? 1 : 0); i--)
             Delete(wxDataViewItem(node->GetNthChild(i)));
 
