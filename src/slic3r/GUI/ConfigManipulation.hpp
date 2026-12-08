@@ -33,6 +33,8 @@ class ConfigManipulation
     bool                m_is_initialized_support_material_overhangs_queried{ false };
     bool                m_support_material_overhangs_queried{ false };
     bool                is_BBL_Printer{false};
+    // Shop: the grid-infill prompt was answered "keep grid"; asked again once the pattern changes.
+    bool                m_grid_infill_kept{false};
 
     // function to loading of changed configuration
     std::function<void()>                                       load_config = nullptr;

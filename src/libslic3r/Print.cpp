@@ -1849,6 +1849,16 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
     if (m_objects.empty())
         return {std::string()};
 
+    // Shop: gyroid is the shop's sparse infill; name every object that would print grid,
+    // including object and plate overrides the Process tab's prompt does not see.
+    for (const PrintObject *object : m_objects)
+        for (const PrintRegion &region : object->all_regions())
+            if (region.config().sparse_infill_pattern == ipGrid && region.config().sparse_infill_density.value > 0) {
+                warn((boost::format(L("%1% uses Grid sparse infill. Gyroid is the shop default.")) % object->model_object()->name).str(),
+                     "sparse_infill_pattern", object);
+                break;
+            }
+
     if (extruders.empty())
         return { L("No extrusions under current settings.") };
 

@@ -744,6 +744,33 @@ void ConfigManipulation::update_print_fff_config(DynamicPrintConfig* config, con
         apply(config, &new_conf);
         is_msg_dlg_already_exist = false;
     }
+
+    // Shop: gyroid is the shop's sparse infill. Grid comes back whenever a stock process
+    // or a project that carries it is selected, so ask to switch whenever the process
+    // (global) config lands on grid. Object and plate overrides are reported by
+    // Print::validate() instead, because their tabs fill mixed values with grid.
+    if (is_global_config) {
+        const bool is_grid = config->opt_enum<InfillPattern>("sparse_infill_pattern") == ipGrid &&
+                             config->option<ConfigOptionPercent>("sparse_infill_density")->value > 0;
+        if (!is_grid)
+            m_grid_infill_kept = false;
+        else if (!m_grid_infill_kept) {
+            wxString msg_text = _(L("Sparse infill pattern is set to Grid. Gyroid is the shop default."));
+            msg_text += "\n\n" + _(L("Switch to Gyroid?\n"
+                                     "Yes - Use Gyroid infill\n"
+                                     "No  - Keep Grid infill"));
+            MessageDialog dialog(m_msg_dlg_parent, msg_text, _(L("Grid infill")), wxICON_WARNING | wxYES | wxNO);
+            is_msg_dlg_already_exist = true;
+            const auto answer = dialog.ShowModal();
+            is_msg_dlg_already_exist = false;
+            if (answer == wxID_YES) {
+                DynamicPrintConfig new_conf = *config;
+                new_conf.set_key_value("sparse_infill_pattern", new ConfigOptionEnum<InfillPattern>(ipGyroid));
+                apply(config, &new_conf);
+            } else
+                m_grid_infill_kept = true;
+        }
+    }
 }
 
 void ConfigManipulation::apply_null_fff_config(DynamicPrintConfig *config, std::vector<std::string> const &keys, std::map<ObjectBase *, ModelConfig *> const &configs)
