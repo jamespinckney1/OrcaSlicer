@@ -1606,6 +1606,7 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 scales = {1.0, 0.96, 1.04, 0.92, 1.08, 0.88, 1.12};
             int    bx = cx0, by = cy0;
             double bs = scales.front(), best_fit = -1e18, fit_unscaled = -1e18;
+            int    matched_unscaled = 0;
             std::vector<size_t> best_cells;
             for (const double sc : scales) {
                 const std::vector<size_t> cells_s = sc == 1.0 ? cells_g : scaled(sc, allowed.v);
@@ -1637,11 +1638,18 @@ CheckResult compare(const GCodeModel& model, const Checkpoint& cp, const CameraM
                 // Across scales the sizes differ: score matched cells against expected cells left unmatched.
                 const int    matched = overlap(sbx, sby);
                 const double fit     = 1.5 * matched - 0.5 * double(cells_s.size());
-                if (sc == scales.front())
-                    fit_unscaled = fit;
+                if (sc == scales.front()) {
+                    fit_unscaled     = fit;
+                    matched_unscaled = matched;
+                }
                 // Another scale only when the part is clearly visible at it (a missing part matches nothing at
-                // any scale, and the smallest would win just by being small) and it fits clearly better.
-                if (sc == scales.front() || (matched >= 0.6 * double(cells_s.size()) &&
+                // any scale, and the smallest would win just by being small) and it fits clearly better. A part
+                // that really prints smaller than projected leaves only the projection's empty rim unmatched, so
+                // shrinking keeps what matched: black first layer on the dark back of the plate (12-14, a 26 cm
+                // half-disc) showed only two thirds of the part, and shrinking 12 % with a 16 mm shift won by
+                // dropping the unseen third while losing 4 % of the material that was there.
+                const bool keeps_material = sc >= scales.front() || matched >= 0.995 * matched_unscaled;
+                if (sc == scales.front() || (matched >= 0.6 * double(cells_s.size()) && keeps_material &&
                                              fit > std::max(best_fit, fit_unscaled + std::max(6.0, 0.03 * cells_g.size())))) {
                     best_fit   = fit;
                     bx         = sbx;
